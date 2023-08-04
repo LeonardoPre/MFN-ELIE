@@ -23,32 +23,17 @@ Classifier to detect orientation of image (0°, 90°, 180°, 270°) and to corre
 
 #Import Libraries
 import torch
-import torch.nn as nn
 import torchvision
-from torchvision import io, transforms
-from torchvision.io import ImageReadMode
 import os
-import numpy as np
-from torchvision.utils import save_image
 from PIL import Image
 import argparse
 import warnings
+from torchvision.utils import save_image
+from pathlib import Path
+#import from this package
+import label_processing.rotator as rotator
 warnings.filterwarnings('ignore')
 
-
-if torch.cuda.is_available():
-    map_location = lambda storage, loc: storage.cuda()
-else:
-    map_location = 'cpu'
-
-# checkpoint = torch.load(load_path, map_location=map_location)
-# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-ROTATIONS = [0, 90, 180, 270]
-
-device = torch.device("cpu")
-script_dir = os.path.dirname(__file__)
-model_path = "../models/mfn_rot_classifier.pth"
 
 def parsing_args() -> argparse.ArgumentParser:
     '''generate the command line arguments using argparse'''
@@ -85,68 +70,26 @@ def parsing_args() -> argparse.ArgumentParser:
 
     return args
 
-args = parsing_args()
-input_image_dir = args.input_image_dir
-output_image_dir = args.output_image_dir
 
-
-class RotationDetector(nn.Module):
-    def __init__(self, basenet):
-        super().__init__()
-        self.basenet = basenet
-
-        self.basenet.classifier = nn.Sequential(
-            nn.Dropout(p=0.2, inplace=True),
-            nn.Linear(in_features=1280, out_features=4, bias=True)
-        )
-        self.SM = nn.Softmax(dim=-1)
-
-    def forward(self, x):
-        y = self.basenet(x)
-        y = self.SM(y)
-        return y
-
-transform = torch.nn.Sequential(
-    transforms.ConvertImageDtype(dtype=torch.float32),
-    transforms.Resize(size=(224,224), antialias=True),
-    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-)
-
-
-def main():
+def main(input_image_dir, output_image_dir) -> None:
     efficientnet = torchvision.models.efficientnet_b0()
-    model = RotationDetector(efficientnet)
+    model = rotator.RotationDetector(efficientnet)
+    config = rotator.TorchConfig()
     # model.load_state_dict(torch.load(f"{model_path}"))
-    model.load_state_dict(torch.load(f"{model_path}", map_location=map_location))
-    model.to(device)
+    model.load_state_dict(torch.load(f"{config.model_path}",
+                                     map_location=config.map_location))
+    model.to(config.device)
     model.eval()
-    img_files = [f for f in os.listdir(input_image_dir) if os.path.isfile(input_image_dir + os.sep + f) and f.endswith('.jpg')]
+    img_files = [f for f in os.listdir(input_image_dir) if \
+        os.path.isfile(input_image_dir + os.sep + f) and f.endswith('.jpg')]
 
     for img_file in img_files:
-
-        # image = io.read_image(input_image_dir + os.sep + img_file, mode=ImageReadMode.RGB )
-        # print(image)
-        image = Image.open(input_image_dir + os.sep + img_file)
-
-        # Define a transform to convert the image to tensor
-        tr = transforms.ToTensor()
-        image = tr(image)
-        # print(image)
-
-        # image = Image.open(input_image_dir + os.sep + img_file, mode="r")
-        new_image = transform(image)
-        new_image = new_image.to(device)
-
-        with torch.no_grad():
-            output = model.forward(new_image.unsqueeze(0))
-
-        pred = output.argmax(dim=1)[0]
-        rotation_deg = ROTATIONS[pred]
-
-        print(img_file, end=", rotation: ")
-        print(rotation_deg, "°")
-        image = transforms.functional.rotate(image, -rotation_deg, expand=True)
-        save_image(image, output_image_dir + os.sep + img_file)
+        image_in = Image.open(Path(input_image_dir).joinpath(img_file))
+        image_out = rotator.rotation(model,image_in,config)
+        save_image(image_out, output_image_dir + os.sep + img_file)
 
 if __name__ == "__main__":
-    main()
+    args = parsing_args()
+    input_image_dir = args.input_image_dir
+    output_image_dir = args.output_image_dir
+    main(input_image_dir, output_image_dir)
