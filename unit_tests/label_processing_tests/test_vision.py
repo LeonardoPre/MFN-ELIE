@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 # Import the necessary module from the 'label_processing' module package
-from label_processing.vision import VisionApi
+from label_processing.ocr_vision import VisionApi
 
 class TestVisionApi(unittest.TestCase):
     """

@@ -1,19 +1,18 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-# Import third-party libraries
 from __future__ import annotations
 import argparse
 import glob
 import os
 import warnings
 import time
-import cv2  # Import OpenCV for QR code detection
+import cv2  # OpenCV for QR code detection
 from google.cloud import vision
 from google.oauth2 import service_account
 
 # Import the necessary module from the 'label_processing' module package
-from label_processing import vision, utils
+from label_processing import ocr_vision, utils
 
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
@@ -78,42 +77,52 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def vision_caller(filename: str, credentials: str, output_dir: str, verbose: bool) -> dict[str, str]:
+def vision_caller(filename: str, client: vision.ImageAnnotatorClient, output_dir: str, verbose: bool) -> dict[str, str]:
     """
     Perform OCR on an image file using Google Cloud Vision API.
 
     Args:
         filename (str): Path to the image file.
-        credentials (str): Path to the Google Cloud Vision API credentials JSON file.
+        client (vision.ImageAnnotatorClient): Initialized Vision API client.
         output_dir (str): Directory where the backup TSV file will be saved.
         verbose (bool): Flag to enable verbose output.
 
     Returns:
-        dict[str, str]: A dictionary containing the OCR result with 'ID' and 'text'.
+        dict[str, str]: A dictionary containing the OCR result with 'ID', 'text', and 'bounding_boxes'.
     """
     if verbose:
         print(f"[INFO] Processing file: {filename}")
 
-    credentials = service_account.Credentials.from_service_account_file(credentials)
-    client = vision.ImageAnnotatorClient(credentials=credentials)
-
-    with open(filename, 'rb') as image_file:
-        content = image_file.read()
-    image = vision.Image(content=content)
-
-    if verbose:
-        print(f"[INFO] Calling Google Vision API for file: {filename}")
-
     try:
+        with open(filename, 'rb') as image_file:
+            content = image_file.read()
+        image = vision.Image(content=content)
+
+        if verbose:
+            print(f"[INFO] Calling Google Vision API for file: {filename}")
+        
         response = client.text_detection(image=image)
         texts = response.text_annotations
+        
+        if not texts:
+            raise ValueError("No text detected")
+
+        # Convert bounding box vertices to tuples
+        ocr_result = {
+            "ID": os.path.basename(filename),
+            "text": texts[0].description,
+            "bounding_boxes": [
+                [(vertex.x, vertex.y) for vertex in text.bounding_poly.vertices] 
+                for text in texts
+            ]
+        }
+
     except Exception as e:
-        print(f"[ERROR] Google Vision API request failed for file {filename}: {e}")
-        return {"ID": os.path.basename(filename), "text": "", "error": str(e)}
+        if verbose:
+            print(f"[ERROR] OCR failed for file {filename}: {e}")
+        return {"ID": os.path.basename(filename), "text": "", "bounding_boxes": [], "error": str(e)}
 
-    ocr_result = {"ID": os.path.basename(filename), "text": texts[0].description if texts else ""}
     backup_file = os.path.join(output_dir, BACKUP_TSV)
-
     with open(backup_file, "a", encoding="utf8") as bf:
         bf.write(f"{ocr_result['ID']}\t{ocr_result['text']}\n")
 
@@ -121,7 +130,6 @@ def vision_caller(filename: str, credentials: str, output_dir: str, verbose: boo
         print(f"[INFO] Finished processing file: {filename}")
 
     return ocr_result
-
 
 def detect_qr_code(image_path: str, verbose: bool) -> bool:
     """
@@ -154,10 +162,9 @@ def detect_qr_code(image_path: str, verbose: bool) -> bool:
             return True
     except cv2.error as e:
         if verbose:
-            print(f"[ERROR] Error detecting QR code in {image_path}: {e}")
+            print(f"[ERROR] QR code detection error in {image_path}: {e}")
 
     return False
-
 
 def main(crop_dir: str, credentials: str, output_dir: str, encoding: str = 'utf8', verbose: bool = False) -> None:
     """
@@ -169,44 +176,37 @@ def main(crop_dir: str, credentials: str, output_dir: str, encoding: str = 'utf8
         output_dir (str): Directory where the JSON outputs will be saved.
         encoding (str, optional): Encoding to use for saving files. Defaults to 'utf8'.
         verbose (bool, optional): Flag to enable verbose output. Defaults to False.
-
-    Returns:
-        None
     """
     start_time = time.time()
-    print("Starting OCR process...")
-    results_json = []
+    print("[INFO] Starting OCR process...")
+
+    # Initialize Vision API client
+    client = vision.ImageAnnotatorClient(credentials=service_account.Credentials.from_service_account_file(credentials))
     utils.check_dir(crop_dir)
     
-    # Get the list of JPEG filenames
-    filenames = [file for file in glob.glob(os.path.join(f"{crop_dir}/*.jpg"))]
+    filenames = glob.glob(os.path.join(crop_dir, "*.jpg"))
     if verbose:
         print(f"[INFO] Total number of files found: {len(filenames)}")
 
+    # Filter out files containing QR codes
     filenames = [file for file in filenames if not detect_qr_code(file, verbose)]
     if verbose:
         print(f"[INFO] Number of files to process after filtering QR codes: {len(filenames)}")
 
-    for filename in filenames:
-        result = vision_caller(filename, credentials, output_dir, verbose)
-        results_json.append(result)
+    results_json = [vision_caller(filename, client, output_dir, verbose) for filename in filenames]
 
     print("[INFO] OCR process completed.")
     print("[INFO] Saving OCR results...")
+
     utils.save_json(results_json, RESULTS_JSON_BOUNDING, output_dir)
 
-    json_no_bounding = []
-    for entry in results_json:
-        entry.pop("bounding_boxes", None)
-        json_no_bounding.append(entry)
+    # Remove bounding box info for RESULTS_JSON
+    json_no_bounding = [{k: v for k, v in entry.items() if k != "bounding_boxes"} for entry in results_json]
     utils.save_json(json_no_bounding, RESULTS_JSON, output_dir)
 
     end_time = time.time()
-    duration = end_time - start_time
-    print(f"[INFO] Total time taken: {duration} seconds")
-
+    print(f"[INFO] Total time taken: {end_time - start_time} seconds")
 
 if __name__ == '__main__':
     args = parse_arguments()
-    vision_caller.processed_count = 0
-    exit(main(args.dir, args.credentials, args.output_dir, verbose=args.verbose))
+    main(args.dir, args.credentials, args.output_dir, verbose=args.verbose)
