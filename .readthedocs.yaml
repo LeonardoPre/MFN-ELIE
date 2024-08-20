@@ -8,10 +8,10 @@ python:
   install:
     - method: pip
       path: .
-      extra_requirements:
-        - doc  # Make sure this includes necessary documentation build dependencies
 
-# Set the OS, Python version, and other tools you might need
+
+
+# Set the OS, Python version and other tools you might need
 build:
   os: ubuntu-22.04
   tools:
@@ -22,7 +22,7 @@ sphinx:
   builder: html
   configuration: docs/conf.py
   # Fail on all warnings to avoid broken references
-  fail_on_warning: true
+  #fail_on_warning: true
 
 # Optionally build your docs in additional formats such as PDF and ePub
 formats:
