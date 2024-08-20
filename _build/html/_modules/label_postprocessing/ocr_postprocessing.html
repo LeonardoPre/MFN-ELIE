@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>label_postprocessing.ocr_postprocessing &mdash; ELIE 1.0.0 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=8d563738"></script>
+        <script src="../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">ELIE Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">Collection Mining - Entomological Label Information Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../flowchart.html">Flowchart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../scripts.html">Scripts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../feedback.html">Feedback</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ELIE</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">label_postprocessing.ocr_postprocessing</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for label_postprocessing.ocr_postprocessing</h1><div class="highlight"><pre>
+<span></span><span class="c1"># Import third-party libraries</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">re</span>
+<span class="kn">from</span> <span class="nn">nltk</span> <span class="kn">import</span> <span class="n">word_tokenize</span>
+<span class="kn">import</span> <span class="nn">string</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+
+<span class="n">NON_ASCII</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">&quot; [^</span><span class="se">\x00</span><span class="s2">-</span><span class="se">\x7F</span><span class="s2">] &quot;</span><span class="p">)</span>
+<span class="n">NON_ALPHA_NUM</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">&quot;[^a-zA-Z\d\s]{2,}&quot;</span><span class="p">)</span>
+<span class="n">PIPE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">&quot;[|]&quot;</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="count_mean_token_length">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.count_mean_token_length">[docs]</a>
+<span class="k">def</span> <span class="nf">count_mean_token_length</span><span class="p">(</span><span class="n">tokens</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Calculates the mean length of tokens in a list.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        tokens (list): List of tokens.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        float: Mean token length.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">total_length</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="n">total_length</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">total_length</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="is_plausible_prediction">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.is_plausible_prediction">[docs]</a>
+<span class="k">def</span> <span class="nf">is_plausible_prediction</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Checks if a transcript is a plausible prediction based on the average token length.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        transcript (str): Input transcript.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        bool: True if the transcript is plausible, False otherwise.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="n">word_tokenize</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span>
+    <span class="n">tokens_no_punct</span> <span class="o">=</span> <span class="p">[</span><span class="n">token</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span> <span class="k">if</span> <span class="n">token</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">string</span><span class="o">.</span><span class="n">punctuation</span><span class="p">]</span>
+    <span class="n">average_token_length</span> <span class="o">=</span> <span class="n">count_mean_token_length</span><span class="p">(</span><span class="n">tokens_no_punct</span><span class="p">)</span>
+    <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">average_token_length</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<div class="viewcode-block" id="correct_transcript">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.correct_transcript">[docs]</a>
+<span class="k">def</span> <span class="nf">correct_transcript</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Performs corrections on a transcript, removing non-ASCII characters, multiple non-alphanumeric characters, and the pipe character.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        transcript (str): Input transcript.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        str: Corrected transcript.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># remove single non-ASCII (spaces?)</span>
+    <span class="n">new_string</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">NON_ASCII</span><span class="p">,</span> <span class="s1">&#39; &#39;</span><span class="p">,</span> <span class="n">transcript</span><span class="p">)</span>
+    <span class="c1"># remove 2 or more non alphanumeric characters in a row</span>
+    <span class="n">new_string2</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">NON_ALPHA_NUM</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">new_string</span><span class="p">)</span>
+    <span class="c1"># remove pipe character</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">PIPE</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">new_string2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<div class="viewcode-block" id="is_nuri">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.is_nuri">[docs]</a>
+<span class="k">def</span> <span class="nf">is_nuri</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Checks if a transcript starts with &quot;http,&quot; indicating a Nuri.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        transcript (str): Input transcript.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        bool: True if the transcript is a Nuri, False otherwise.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">transcript</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;http&quot;</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<div class="viewcode-block" id="is_empty">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.is_empty">[docs]</a>
+<span class="k">def</span> <span class="nf">is_empty</span><span class="p">(</span><span class="n">transcript</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Checks if a transcript is empty.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        transcript (str): Input transcript.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        bool: True if the transcript is empty, False otherwise.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<div class="viewcode-block" id="save_transcripts">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.save_transcripts">[docs]</a>
+<span class="k">def</span> <span class="nf">save_transcripts</span><span class="p">(</span><span class="n">transcripts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Saves transcripts as a CSV file.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        transcripts (dict): Dictionary of transcripts.</span>
+<span class="sd">        file_name (str): Name of the output CSV file.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">transcripts</span><span class="p">,</span> <span class="n">orient</span><span class="o">=</span><span class="s2">&quot;index&quot;</span><span class="p">)</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">file_name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="save_json">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.save_json">[docs]</a>
+<span class="k">def</span> <span class="nf">save_json</span><span class="p">(</span><span class="n">transcripts</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Saves transcripts as a JSON file.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        transcripts (list): List of transcripts.</span>
+<span class="sd">        file_name (str): Name of the output JSON file.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">transcripts</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">transcripts</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">outfile</span><span class="p">:</span>
+        <span class="n">outfile</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">transcripts</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="process_ocr_output">
+<a class="viewcode-back" href="../../label_postprocessing.html#label_postprocessing.ocr_postprocessing.process_ocr_output">[docs]</a>
+<span class="k">def</span> <span class="nf">process_ocr_output</span><span class="p">(</span><span class="n">ocr_output</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Processes OCR output, categorizing and saving transcripts based on Nuri, empty, plausible, and corrected.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        ocr_output (str): OCR output file path.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">nuri_labels</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">empty_labels</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">plausible_labels</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">clean_labels</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">ocr_output</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">labels</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">is_nuri</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]):</span>
+                <span class="n">nuri_labels</span><span class="p">[</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;ID&quot;</span><span class="p">]]</span> <span class="o">=</span> <span class="n">label</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]</span>
+            <span class="k">elif</span> <span class="n">is_empty</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]):</span>
+                <span class="n">empty_labels</span><span class="p">[</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;ID&quot;</span><span class="p">]]</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+            <span class="k">elif</span> <span class="n">is_plausible_prediction</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]):</span>
+                <span class="n">plausible_label</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;ID&quot;</span><span class="p">:</span> <span class="n">label</span><span class="p">[</span><span class="s2">&quot;ID&quot;</span><span class="p">],</span> <span class="s2">&quot;text&quot;</span><span class="p">:</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]}</span>
+                <span class="n">plausible_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">plausible_label</span><span class="p">)</span>
+                <span class="n">clean_transcript</span> <span class="o">=</span> <span class="n">correct_transcript</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">])</span>
+                <span class="n">clean_label</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;ID&quot;</span><span class="p">:</span> <span class="n">label</span><span class="p">[</span><span class="s2">&quot;ID&quot;</span><span class="p">],</span> <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">clean_transcript</span><span class="p">}</span>
+                <span class="n">clean_labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">clean_label</span><span class="p">)</span>
+    <span class="n">save_transcripts</span><span class="p">(</span><span class="n">nuri_labels</span><span class="p">,</span> <span class="s2">&quot;nuris.csv&quot;</span><span class="p">)</span>
+    <span class="n">save_transcripts</span><span class="p">(</span><span class="n">empty_labels</span><span class="p">,</span> <span class="s2">&quot;empty_transcripts.csv&quot;</span><span class="p">)</span>
+    <span class="n">save_json</span><span class="p">(</span><span class="n">plausible_labels</span><span class="p">,</span> <span class="s2">&quot;plausible_transcripts.json&quot;</span><span class="p">)</span>
+    <span class="n">save_json</span><span class="p">(</span><span class="n">clean_labels</span><span class="p">,</span> <span class="s2">&quot;corrected_transcripts.json&quot;</span><span class="p">)</span>
+    <span class="k">return</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>label_processing.text_recognition &mdash; ELIE 1.0.0 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=8d563738"></script>
+        <script src="../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">ELIE Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">Collection Mining - Entomological Label Information Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../flowchart.html">Flowchart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../scripts.html">Scripts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../feedback.html">Feedback</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ELIE</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">label_processing.text_recognition</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for label_processing.text_recognition</h1><div class="highlight"><pre>
+<span></span><span class="c1"># Import third-party libraries</span>
+<span class="kn">from</span> <span class="nn">__future__</span> <span class="kn">import</span> <span class="n">annotations</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">copy</span>
+<span class="kn">import</span> <span class="nn">cv2</span>
+<span class="kn">import</span> <span class="nn">shutil</span>
+<span class="kn">import</span> <span class="nn">math</span>
+<span class="kn">import</span> <span class="nn">pytesseract</span> <span class="k">as</span> <span class="nn">py</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span>  <span class="n">Union</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span> <span class="nn">deskew</span> <span class="kn">import</span> <span class="n">determine_skew</span>
+<span class="kn">from</span> <span class="nn">enum</span> <span class="kn">import</span> <span class="n">Enum</span>
+<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">warnings</span>
+
+<span class="c1"># Import the necessary module from the &#39;label_processing&#39; module package</span>
+<span class="kn">from</span> <span class="nn">label_processing</span> <span class="kn">import</span> <span class="n">utils</span>
+
+<span class="c1"># Suppress warning messages during execution</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">&#39;ignore&#39;</span><span class="p">)</span>
+
+<span class="c1">#Configurations</span>
+<span class="n">CONFIG</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">&#39;--psm 6 --oem 3&#39;</span> <span class="c1">#configuration for OCR</span>
+<span class="n">LANGUAGES</span> <span class="o">=</span> <span class="s1">&#39;eng+deu+fra+ita+spa+por&#39;</span> <span class="c1">#specifying languages used for OCR</span>
+<span class="n">MIN_SKEW_ANGLE</span> <span class="o">=</span> <span class="o">-</span><span class="mi">10</span>
+<span class="n">MAX_SKEW_ANGLE</span> <span class="o">=</span> <span class="mi">10</span>
+
+<div class="viewcode-block" id="find_tesseract">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.find_tesseract">[docs]</a>
+<span class="k">def</span> <span class="nf">find_tesseract</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Searches for the tesseract executable and raises an error if it is not found.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">tesseract_path</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;tesseract&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tesseract_path</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">((</span><span class="s2">&quot;Could not find tesseract on your machine!&quot;</span>
+                                 <span class="s2">&quot;Please read the README for instructions!&quot;</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">py</span><span class="o">.</span><span class="n">pytesseract</span><span class="o">.</span><span class="n">tesseract_cmd</span> <span class="o">=</span> <span class="n">tesseract_path</span></div>
+
+
+
+<span class="c1">#---------------------Image Preprocessing---------------------#</span>
+
+
+<div class="viewcode-block" id="ImageProcessor">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor">[docs]</a>
+<span class="k">class</span> <span class="nc">ImageProcessor</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    A class for image preprocessing and other image actions.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">blocksize</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">c_value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Initialize an instance of Image class.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            image (np.ndarray): The image data as a NumPy array.</span>
+<span class="sd">            path (str): The path to the image file.</span>
+<span class="sd">            blocksize (int, optional): The blocksize for thresholding. Defaults to None.</span>
+<span class="sd">            c_value (int, optional): The c_value for thresholding. Defaults to None.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">filename</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blocksize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">blocksize</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">c_value</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">c_value</span>
+        <span class="c1">#preprocessing parameters</span>
+    
+    <span class="nd">@property</span> 
+    <span class="k">def</span> <span class="nf">blocksize</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_blocksize</span>
+        
+    <span class="nd">@blocksize</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">blocksize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="o">|</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">value</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Value for blocksize has to be at least 3 and needs</span><span class="se">\</span>
+<span class="s2">                    to be odd&quot;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_blocksize</span> <span class="o">=</span> <span class="n">value</span>
+    
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">c_value</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_c_value</span>
+    
+    <span class="nd">@c_value</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">c_value</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_c_value</span> <span class="o">=</span> <span class="n">value</span>
+    
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">image</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_image</span>
+    
+    <span class="nd">@image</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_image</span> <span class="o">=</span> <span class="n">image</span>
+    
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">path</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_path</span>
+    
+    <span class="nd">@path</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_path</span> <span class="o">=</span> <span class="n">path</span>
+    
+
+<div class="viewcode-block" id="ImageProcessor.copy_this">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.copy_this">[docs]</a>
+    <span class="k">def</span> <span class="nf">copy_this</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Creates a copy of the current Image instance.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            ImageProcessor: A copy of the current Image instance.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+
+    
+
+<div class="viewcode-block" id="ImageProcessor.read_image">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.read_image">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">read_image</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="o">|</span><span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Read an image from the specified path and return an instance of the Image class.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            path (str): The path to a JPG file.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class.</span>
+<span class="sd">        &quot;&quot;&quot;</span> 
+        <span class="k">return</span> <span class="n">ImageProcessor</span><span class="p">(</span><span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)),</span> <span class="n">path</span><span class="p">)</span></div>
+
+        
+    
+<div class="viewcode-block" id="ImageProcessor.get_grayscale">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.get_grayscale">[docs]</a>
+    <span class="k">def</span> <span class="nf">get_grayscale</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Convert the image to grayscale.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the grayscale image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_RGB2GRAY</span><span class="p">)</span>
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+
+    
+<div class="viewcode-block" id="ImageProcessor.blur">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.blur">[docs]</a>
+    <span class="k">def</span> <span class="nf">blur</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ksize</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="mi">5</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Apply Gaussian blur to the image.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            ksize (Tuple[int, int], optional): The kernel size for blurring. Defaults to (5, 5).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the blurred image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">GaussianBlur</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">ksize</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+
+
+<div class="viewcode-block" id="ImageProcessor.remove_noise">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.remove_noise">[docs]</a>
+    <span class="k">def</span> <span class="nf">remove_noise</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Remove noise from the image using median blur.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the noise-reduced image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">medianBlur</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+    
+
+<div class="viewcode-block" id="ImageProcessor.thresholding">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.thresholding">[docs]</a>
+    <span class="k">def</span> <span class="nf">thresholding</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thresh_mode</span><span class="p">:</span> <span class="n">Enum</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Perform thresholding on the image.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            thresh_mode (Threshmode): The thresholding mode to use (OTSU, ADAPTIVE_MEAN, or ADAPTIVE_GAUSSIAN).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the thresholded image.</span>
+<span class="sd">        &quot;&quot;&quot;</span> 
+        <span class="k">if</span> <span class="n">thresh_mode</span> <span class="o">==</span> <span class="n">Threshmode</span><span class="o">.</span><span class="n">OTSU</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">threshold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span>
+                                <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_BINARY</span> <span class="o">+</span> <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_OTSU</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">thresh_mode</span> <span class="o">==</span> <span class="n">Threshmode</span><span class="o">.</span><span class="n">ADAPTIVE_GAUSSIAN</span><span class="p">:</span>
+            <span class="c1">#set blocksize and c_value</span>
+            <span class="n">gaussian_blocksize</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocksize</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocksize</span>  <span class="k">else</span> <span class="mi">73</span>
+            <span class="n">gaussian_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">c_value</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">c_value</span> <span class="k">else</span> <span class="mi">16</span>
+            
+            <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">adaptiveThreshold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="p">,</span><span class="mi">255</span><span class="p">,</span>
+                <span class="n">cv2</span><span class="o">.</span><span class="n">ADAPTIVE_THRESH_GAUSSIAN_C</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_BINARY</span><span class="p">,</span>
+                <span class="n">gaussian_blocksize</span><span class="p">,</span> <span class="n">gaussian_c</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">thresh_mode</span> <span class="o">==</span> <span class="n">Threshmode</span><span class="o">.</span><span class="n">ADAPTIVE_MEAN</span><span class="p">:</span>
+            <span class="c1">#set blocksize and c_value</span>
+            <span class="n">mean_blocksize</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocksize</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocksize</span>  <span class="k">else</span> <span class="mi">35</span>
+            <span class="n">mean_c</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">c_value</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">c_value</span> <span class="k">else</span> <span class="mi">17</span>
+            
+            <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">adaptiveThreshold</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="p">,</span><span class="mi">255</span><span class="p">,</span>
+                <span class="n">cv2</span><span class="o">.</span><span class="n">ADAPTIVE_THRESH_MEAN_C</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">THRESH_BINARY</span><span class="p">,</span>
+                <span class="n">mean_blocksize</span><span class="p">,</span><span class="n">mean_c</span><span class="p">)</span>             
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+
+
+<div class="viewcode-block" id="ImageProcessor.dilate">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.dilate">[docs]</a>
+    <span class="k">def</span> <span class="nf">dilate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Dilate the image using a 5x5 kernel.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the dilated image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">kernel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span><span class="mi">5</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span>  <span class="n">cv2</span><span class="o">.</span><span class="n">dilate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+
+
+<div class="viewcode-block" id="ImageProcessor.erode">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.erode">[docs]</a>
+    <span class="k">def</span> <span class="nf">erode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Erode the image using a 5x5 kernel.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the eroded image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">kernel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span><span class="mi">5</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">erode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">kernel</span><span class="p">,</span> <span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+    
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_rotate</span><span class="p">(</span>
+        <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">float</span><span class="p">,</span> <span class="n">background</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Performs a rotation of an image given an angle.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            image (np.ndarray): Image loaded in with OpenCV.</span>
+<span class="sd">            angle (float): Angle with which the picture should be rotated.</span>
+<span class="sd">            background (Union[int, Tuple[int, int, int]]): RGB values for the background color.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            np.ndarray: Rotated image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">old_width</span><span class="p">,</span> <span class="n">old_height</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">angle_radian</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle_radian</span><span class="p">)</span> <span class="o">*</span> <span class="n">old_height</span><span class="p">)</span> 
+            <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle_radian</span><span class="p">)</span> <span class="o">*</span> <span class="n">old_width</span><span class="p">))</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle_radian</span><span class="p">)</span> <span class="o">*</span> <span class="n">old_width</span><span class="p">)</span> 
+            <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle_radian</span><span class="p">)</span> <span class="o">*</span> <span class="n">old_height</span><span class="p">))</span>
+
+        <span class="n">image_center</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">rot_mat</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">getRotationMatrix2D</span><span class="p">(</span><span class="n">image_center</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">rot_mat</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="n">old_width</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="n">rot_mat</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">height</span> <span class="o">-</span> <span class="n">old_height</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+        <span class="k">return</span> <span class="n">cv2</span><span class="o">.</span><span class="n">warpAffine</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">rot_mat</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">height</span><span class="p">)),</span>
+                                               <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">width</span><span class="p">))),</span>
+                              <span class="n">borderValue</span><span class="o">=</span><span class="n">background</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="ImageProcessor.get_skew_angle">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.get_skew_angle">[docs]</a>
+    <span class="k">def</span> <span class="nf">get_skew_angle</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span> <span class="c1">#returns either float or None</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Calculate and return the skew angle of the image.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Optional[np.float64]: The skew angle in degrees or None if it couldn&#39;t be determined.</span>
+<span class="sd">        &quot;&quot;&quot;</span> 
+        <span class="n">grayscale</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2GRAY</span><span class="p">)</span>
+        <span class="c1">#print(f&quot;Calculating skew angle for {self.filename}&quot;)</span>
+        <span class="n">angle</span> <span class="o">=</span> <span class="n">determine_skew</span><span class="p">(</span><span class="n">grayscale</span><span class="p">,</span> <span class="n">max_angle</span> <span class="o">=</span> <span class="n">MAX_SKEW_ANGLE</span><span class="p">,</span>
+                               <span class="n">min_angle</span><span class="o">=</span><span class="n">MIN_SKEW_ANGLE</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">angle</span></div>
+
+
+
+<div class="viewcode-block" id="ImageProcessor.deskew">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.deskew">[docs]</a>
+    <span class="k">def</span> <span class="nf">deskew</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">angle</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Rotate the image to deskew it.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            angle (Optional[np.float64]): The skew angle to use for deskewing.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Image: An instance of the Image class representing the deskewed image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">angle</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Handle the case where angle is None, e.g., log a message or skip deskewing</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: Skew angle for file </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2"> could not be determined. Skipping deskewing.&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span>
+    
+        <span class="c1"># If angle is not None, proceed with deskewing</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rotate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">))</span>
+        <span class="n">image_instance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">copy_this</span><span class="p">()</span>
+        <span class="n">image_instance</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">image_instance</span></div>
+
+
+
+<div class="viewcode-block" id="ImageProcessor.preprocessing">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.preprocessing">[docs]</a>
+    <span class="k">def</span> <span class="nf">preprocessing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thresh_mode</span><span class="p">:</span> <span class="n">Threshmode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Perform a series of preprocessing steps on the image.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            thresh_mode (Threshmode): The thresholding mode to use (OTSU, ADAPTIVE_MEAN, or ADAPTIVE_GAUSSIAN).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            ImageProcessor: An instance of the Image class representing the preprocessed image.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Skew angle has to be calculated before processing</span>
+        <span class="n">angle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_skew_angle</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">angle</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># Handle the case where angle is None, e.g., log a message or skip preprocessing</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Warning: Skew angle could not be determined. Skipping preprocessing.&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span>
+
+        <span class="c1"># Perform preprocessing</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_grayscale</span><span class="p">()</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">blur</span><span class="p">()</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">thresholding</span><span class="p">(</span><span class="n">thresh_mode</span><span class="o">=</span><span class="n">thresh_mode</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">deskew</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+            <span class="c1"># Check if angle is None before deskewing</span>
+        <span class="k">if</span> <span class="n">angle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">deskew</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">image</span></div>
+
+
+
+<span class="c1">#---------------------Read QR-Code---------------------#</span>
+    
+
+<div class="viewcode-block" id="ImageProcessor.read_qr_code">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.read_qr_code">[docs]</a>
+    <span class="k">def</span> <span class="nf">read_qr_code</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Tries to identify if a picture has a QR-code and then reads and returns it.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Optional[str]: Decoded QR-code text as a str or None if there is no QR-code found.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">detect</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">QRCodeDetector</span><span class="p">()</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">detect</span><span class="o">.</span><span class="n">detectAndDecode</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="n">value</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;An error occurred while detecting and decoding QR code: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span></div>
+
+    
+    
+<div class="viewcode-block" id="ImageProcessor.save_image">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.ImageProcessor.save_image">[docs]</a>
+    <span class="k">def</span> <span class="nf">save_image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dir_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">appendix</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Save the image to a specified directory with an optional appendix.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            dir_path (str | Path): The directory path where the image will be saved.</span>
+<span class="sd">            appendix (str, optional): An optional string to append to the image filename. Defaults to None.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">appendix</span><span class="p">:</span>
+                <span class="n">filename</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">generate_filename</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="n">appendix</span><span class="p">,</span> <span class="n">extension</span><span class="o">=</span><span class="s2">&quot;jpg&quot;</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">filename</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filename</span>
+            <span class="n">filename_processed</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dir_path</span><span class="p">,</span> <span class="n">filename</span><span class="p">)</span>
+            <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">filename_processed</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;An error occurred while saving the image: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+</div>
+
+    
+
+<div class="viewcode-block" id="Threshmode">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.Threshmode">[docs]</a>
+<span class="k">class</span> <span class="nc">Threshmode</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Different possibilities for thresholding.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        Enum (int):  </span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">OTSU</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">ADAPTIVE_MEAN</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="n">ADAPTIVE_GAUSSIAN</span> <span class="o">=</span> <span class="mi">3</span>
+    
+<div class="viewcode-block" id="Threshmode.eval">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.Threshmode.eval">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span> <span class="nf">eval</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">threshmode</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Enum</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">threshmode</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">OTSU</span>
+        <span class="k">if</span> <span class="n">threshmode</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">ADAPTIVE_MEAN</span>
+        <span class="k">if</span> <span class="n">threshmode</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">ADAPTIVE_GAUSSIAN</span></div>
+</div>
+
+    
+    
+<span class="c1">#---------------------OCR Tesseract---------------------#</span>
+
+
+<div class="viewcode-block" id="Tesseract">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.Tesseract">[docs]</a>
+<span class="k">class</span> <span class="nc">Tesseract</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">languages</span><span class="o">=</span><span class="n">LANGUAGES</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">CONFIG</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ImageProcessor</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Initialize the Tesseract OCR processor.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            languages (str, optional): OCR available languages. Defaults to LANGUAGES.</span>
+<span class="sd">            config (str, optional): Additional custom configuration flags not available via the pytesseract function. Defaults to CONFIG.</span>
+<span class="sd">            image (ImageProcessor, optional): An instance of the Image class representing the image to process. Defaults to None.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">languages</span> <span class="o">=</span> <span class="n">languages</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">image</span> 
+
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">image</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ImageProcessor</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_image</span>
+
+    <span class="nd">@image</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">img</span><span class="p">:</span> <span class="n">ImageProcessor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_image</span> <span class="o">=</span> <span class="n">img</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">_process_string</span><span class="p">(</span><span class="n">result_raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Processes the OCR output by replacing &#39;\n&#39; with spaces and encoding it to ASCII and decoding it again to UTF-8.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            result_raw (str): Raw string from pytesseract output.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            str: Processed string.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">processed</span> <span class="o">=</span> <span class="n">result_raw</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">,</span> <span class="s1">&#39; &#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">processed</span>
+
+<div class="viewcode-block" id="Tesseract.image_to_string">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.text_recognition.Tesseract.image_to_string">[docs]</a>
+    <span class="k">def</span> <span class="nf">image_to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Apply OCR and image parameters on JPG images.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            dict[str, str]: A dictionary containing the image ID (filename) and the OCR-processed text.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">transcript</span> <span class="o">=</span> <span class="n">py</span><span class="o">.</span><span class="n">image_to_string</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">languages</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
+        <span class="n">transcript</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_string</span><span class="p">(</span><span class="n">transcript</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;ID&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">transcript</span><span class="p">}</span></div>
+</div>
+
+
+
+
+        
+        
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

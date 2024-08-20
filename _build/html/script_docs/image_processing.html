@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image-Processing &mdash; ELIE 1.0.0 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=8d563738"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Feedback" href="../feedback.html" />
+    <link rel="prev" title="Evaluation" href="evaluation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">ELIE Documentation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../readme.html">Collection Mining - Entomological Label Information Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../flowchart.html">Flowchart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scripts.html">Scripts</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="postprocessing.html">Postprocessing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Image-Processing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#description">Description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scripts">Scripts</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#detection-py">detection.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#rotation-py">rotation.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#classifiers-py">classifiers.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tesseract-py">tesseract.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vision-py">vision.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#analysis-py">analysis.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../feedback.html">Feedback</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ELIE</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scripts.html">Scripts</a></li>
+      <li class="breadcrumb-item active">Image-Processing</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/script_docs/image_processing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="image-processing">
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">Image-Processing</a><a class="headerlink" href="#image-processing" title="Link to this heading"></a></h1>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#image-processing" id="id1">Image-Processing</a></p>
+<ul>
+<li><p><a class="reference internal" href="#description" id="id2">Description</a></p></li>
+<li><p><a class="reference internal" href="#scripts" id="id3">Scripts</a></p>
+<ul>
+<li><p><a class="reference internal" href="#detection-py" id="id4">detection.py</a></p></li>
+<li><p><a class="reference internal" href="#rotation-py" id="id5">rotation.py</a></p></li>
+<li><p><a class="reference internal" href="#classifiers-py" id="id6">classifiers.py</a></p></li>
+<li><p><a class="reference internal" href="#tesseract-py" id="id7">tesseract.py</a></p></li>
+<li><p><a class="reference internal" href="#vision-py" id="id8">vision.py</a></p></li>
+<li><p><a class="reference internal" href="#analysis-py" id="id9">analysis.py</a></p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+<section id="description">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Description</a><a class="headerlink" href="#description" title="Link to this heading"></a></h2>
+<p>This section of the package is designed for the processing of images and the execution of Optical Character Recognition (OCR).
+Key processing steps encompass:</p>
+<ol class="arabic simple">
+<li><p>Identifying empty labels.</p></li>
+<li><p>Image classification, distinguishing between multi-label and single-label images, handwritten/printed labels, as well as images containing a QR-Code or not.</p></li>
+<li><p>Cropping multi-label images to transform them into single-label images.</p></li>
+<li><p>Rotation of single-label images to optimize the OCR output.</p></li>
+<li><p>Application of OCR, utilizing tools such as Google Vision or Pytesseract, to extract text from the images.</p></li>
+</ol>
+</section>
+<section id="scripts">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Scripts</a><a class="headerlink" href="#scripts" title="Link to this heading"></a></h2>
+<p>For usage information, run any of these scripts with the option –help.</p>
+<section id="detection-py">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">detection.py</a><a class="headerlink" href="#detection-py" title="Link to this heading"></a></h3>
+<p>This script is designed to crop images based on a pre-trained model and is capable of assigning classes through object detection.
+To utilize this script, a model must be trained in advance using the detecto object detection package. Detailed instructions on model training, along with an illustrative notebook, can be found in the <a class="reference external" href="https://detecto.readthedocs.io/en/latest/">documentation repository</a> for the detecto package.</p>
+<blockquote>
+<div><p><strong>Input:</strong></p>
+<blockquote>
+<div><p>The expected input comprises images containing multiple labels, as illustrated in the documentation. These images should resemble those used to train the model.
+While the model can tolerate some deviation from the training set, increased deviation leads to a higher error rate. It’s essential to note that these images should be in the JPG format.</p>
+</div></blockquote>
+<p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Predict Class of a Label:</strong> Uses a pre-trained object detection model for label prediction (class and coordinates) with a configurable threshold, returning results in a Pandas DataFrame.</p></li>
+<li><p><strong>Cropping Functionality:</strong> Crops images based on the model’s coordinates predictions, saving them in separate directories for each class.</p></li>
+<li><p><strong>File Management:</strong> Generates fitting filenames (with class) and organizes results in a structured manner.</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To utilize the script, execute it from the command line as follows:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>detection.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span><span class="o">[</span>-c<span class="w"> </span>N<span class="o">]</span><span class="w"> </span><span class="o">[</span>-np<span class="w"> </span>N<span class="o">]</span><span class="w"> </span>-j<span class="w"> </span>&lt;path<span class="w"> </span>to<span class="w"> </span>jpgs&gt;<span class="w"> </span>-o<span class="w"> </span>&lt;path<span class="w"> </span>to<span class="w"> </span>jpgs<span class="w"> </span>outputs&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="rotation-py">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">rotation.py</a><a class="headerlink" href="#rotation-py" title="Link to this heading"></a></h3>
+<p>This script is designed to automate the image rotation process using a pre-trained PyTorch model.
+The model predicts the angle by which each image needs to be rotated, with possible values of 0° (indicating that the image’s orientation is correct), 90°, 180°, or 270°.</p>
+<blockquote>
+<div><p><strong>Input:</strong></p>
+<blockquote>
+<div><p>This script is most effective when used with images provided by Picturae, as it has been specifically trained on them. When applied to other images, it may result in more incorrect rotations than correct ones, making it less recommended for such cases.</p>
+</div></blockquote>
+<p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Rotate Images Functionality:</strong> Rotates images based on a given angle and saves the rotated image. It calculates the target angle to rotate the image, performs the rotation around its center, and writes the rotated image to the output directory.</p></li>
+<li><p><strong>Prediction of Angles:</strong> Loads a trained model, predicts angles for input images using the model, and rotates images accordingly.</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To utilize the script, execute it from the command line as follows:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rotation.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span>-o<span class="w"> </span>&lt;output<span class="w"> </span>image<span class="w"> </span>dir&gt;<span class="w"> </span>-i<span class="w"> </span>&lt;input<span class="w"> </span>image<span class="w"> </span>dir&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="classifiers-py">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">classifiers.py</a><a class="headerlink" href="#classifiers-py" title="Link to this heading"></a></h3>
+<p>This script is designed to simplify the process of image classification using pre-trained TensorFlow classifier models.
+This script is particularly useful for tasks that involve predicting classes for images and efficiently organizing them based on these predictions.</p>
+<blockquote>
+<div><p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Command-Line Usage:</strong> Users can execute the script from the command line with options to specify the classifier model, input image directory, and output directory for saving results.</p></li>
+<li><p><strong>Model Selection:</strong> The script supports three pre-defined classifier models, each tailored to a specific classification task. Users can choose the appropriate model for their image classification needs (e.g., distinguishing between ‘nuri’ and ‘not_nuri’ (1), ‘handwritten’ and ‘printed’ (2), or ‘multi’ and ‘single’ labels (3)).</p></li>
+<li><p><strong>Automatic Class Selection:</strong> Based on the chosen model, the script automatically selects the class labels associated with that model. This simplifies the process of predicting image classes, as users don’t need to manually specify class names.</p></li>
+<li><p><strong>Predictions and Organization:</strong> After parsing command-line arguments and selecting the model and class names, the script proceeds to load the selected model, predict classes for the images in the provided directory, and organize the images into separate directories according to their predicted classes.</p></li>
+<li><p><strong>Customizable Output Directory:</strong> Users have the option to specify an output directory for saving both the results (in CSV format) and the classified images. The default output directory is set to the current working directory.</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To utilize the script, execute it from the command line as follows:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>classifiers.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span>-m<span class="w"> </span>&lt;model<span class="w"> </span>number&gt;<span class="w"> </span>-j<span class="w"> </span>&lt;path<span class="w"> </span>to<span class="w"> </span>jpgs&gt;<span class="w"> </span>-o<span class="w"> </span>&lt;path<span class="w"> </span>to<span class="w"> </span>outputs&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="tesseract-py">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">tesseract.py</a><a class="headerlink" href="#tesseract-py" title="Link to this heading"></a></h3>
+<p>This script is designed for Optical Character Recognition (OCR) using the Tesseract OCR engine.
+It performs OCR on a directory containing cropped images in JPG format, applies preprocessing steps, and saves the results in JSON format: <cite>{“ID”: “&lt;filename&gt;”, “text”: “&lt;ocr transcript&gt;”}</cite>.</p>
+<blockquote>
+<div><p><strong>Input:</strong></p>
+<blockquote>
+<div><p>The input should be single label images. Also angles of the texts should be very small, otherwise Tessseract is not able to recognise them.</p>
+</div></blockquote>
+<p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Image Preprocessing:</strong> Grayscale conversion, Gaussian blur, noise reduction, thresholding, dilation, and erosion.</p></li>
+<li><p><strong>Deskewing:</strong> Automatic skew angle detection and correction for improved OCR accuracy.</p></li>
+<li><p><strong>QR Code Detection</strong> Identification and decoding of QR codes present in images.</p></li>
+<li><p><strong>Tesseract OCR:</strong> Multilingual support, customizable configurations, and text processing for accurate results.</p></li>
+<li><p><strong>Configuration and Language Settings:</strong> Customizable Tesseract configurations and support for multiple languages.</p></li>
+<li><p><strong>Image Saving:</strong> Save preprocessed images to a specified directory with optional filename appendix.</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To utilize the script, execute it from the command line as follows:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tesseract.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span><span class="o">[</span>-v<span class="o">]</span><span class="w"> </span><span class="o">[</span>-t<span class="w"> </span>&lt;thresholding&gt;<span class="o">]</span><span class="w"> </span><span class="o">[</span>-b<span class="w"> </span>&lt;blocksize&gt;<span class="o">]</span><span class="w"> </span><span class="o">[</span>-c<span class="w"> </span>&lt;c_value&gt;<span class="o">]</span><span class="w"> </span>-d<span class="w"> </span>&lt;crop-dir&gt;<span class="w"> </span><span class="o">[</span>-multi<span class="w"> </span>&lt;multiprocessing&gt;<span class="o">]</span><span class="w"> </span>-o<span class="w"> </span>&lt;outdir&gt;<span class="w"> </span><span class="o">[</span>-o<span class="w"> </span>&lt;out-dir&gt;<span class="o">]</span>
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="vision-py">
+<h3><a class="toc-backref" href="#id8" role="doc-backlink">vision.py</a><a class="headerlink" href="#vision-py" title="Link to this heading"></a></h3>
+<p>Performs Optical Character Recognition (OCR) using the Google Vision API on segmented labels, initiating API calls and generating results in a JSON file: <cite>{“ID”: “&lt;filename&gt;”, “text”: “&lt;ocr transcript&gt;”}</cite>.
+Please note that this service incurs costs, as it relies on the Google Cloud API. To utilize this service, a Google Cloud account is required, along with a JSON file containing the necessary credentials.</p>
+<blockquote>
+<div><p><strong>Input:</strong></p>
+<blockquote>
+<div><p>The input should consist of individual images containing single labels, ensuring that the images are correctly oriented. Preprocessing is unnecessary, as Google Vision applies its own image preprocessing routine on the server.
+Additionally, a path to the <a class="reference external" href="https://developers.google.com/workspace/guides/create-credentials">Google Cloud credentials JSON</a> file must be provided as an argument.</p>
+</div></blockquote>
+<p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Google Cloud Vision Interaction:</strong> Interacts with the Google Cloud Vision API for Optical Character Recognition (OCR) tasks on images.</p></li>
+<li><p><strong>Credential Management:</strong> Exports credentials by setting the credentials JSON as an environment variable.</p></li>
+<li><p><strong>Image Reading and Initialization:</strong> Reads image files and initializes an instance of the VisionApi class.</p></li>
+<li><p><strong>String Processing:</strong> Processes Google Vision OCR output, replacing newlines with spaces, and supports ASCII or UTF-8 encoding.</p></li>
+<li><p><strong>API Call and Error Handling:</strong> Performs the actual API call, handles errors, and returns the processed transcription along with bounding box information.</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To utilize the script, execute it from the command line as follows:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>vision.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span><span class="o">[</span>-np<span class="o">]</span><span class="w"> </span>-d<span class="w"> </span>&lt;crop<span class="w"> </span>dir&gt;<span class="w"> </span>-c<span class="w"> </span>&lt;credentials&gt;<span class="w"> </span>-o<span class="w"> </span>&lt;output<span class="w"> </span>dir&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="analysis-py">
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">analysis.py</a><a class="headerlink" href="#analysis-py" title="Link to this heading"></a></h3>
+<p>This script utilises pixel analysis to identify and segregate empty and non-empty label images.
+Determines whether the image is empty based on a threshold for dark pixels.</p>
+<blockquote>
+<div><p><strong>Input:</strong></p>
+<blockquote>
+<div><p>The input should consist of individual images containing single labels.</p>
+</div></blockquote>
+<p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Pixel Analysis:</strong> It analyses the brightness of individual pixels in a cropped region of the image. It calculates pixel brightness based on the sum of RGB values and determines if a pixel is dark based on a specified threshold. By computing the proportion of dark pixels in the cropped region, it provides a metric for evaluating whether an image is empty or not.</p></li>
+<li><p><strong>Image Cropping:</strong> Prior to pixel analysis, the input images are cropped to focus on the central region. This cropping helps in reducing the influence of irrelevant areas in the image, focusing only on the label area where the actual content is expected to be present.</p></li>
+<li><p><strong>Image Classification:</strong> Based on the proportion of dark pixels detected in the cropped region, the script classifies images as either empty or non-empty. If the proportion of dark pixels falls below a certain threshold, the image is classified as empty; otherwise, it’s classified as non-empty.</p></li>
+<li><p><strong>Move Images:</strong> Organises images into separate folders based on their classification (empty or non-empty).</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To utilize the script, execute it from the command line as follows:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>analysis.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span>-o<span class="w"> </span>&lt;output<span class="w"> </span>image<span class="w"> </span>dir&gt;<span class="w"> </span>-i<span class="w"> </span>&lt;input<span class="w"> </span>image<span class="w"> </span>dir&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="evaluation.html" class="btn btn-neutral float-left" title="Evaluation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../feedback.html" class="btn btn-neutral float-right" title="Feedback" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

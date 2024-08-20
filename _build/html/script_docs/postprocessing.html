@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postprocessing &mdash; ELIE 1.0.0 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=8d563738"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Evaluation" href="evaluation.html" />
+    <link rel="prev" title="Scripts" href="../scripts.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">ELIE Documentation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../readme.html">Collection Mining - Entomological Label Information Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../flowchart.html">Flowchart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Modules</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scripts.html">Scripts</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Postprocessing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#description">Description</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scripts">Scripts</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#process-py">process.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#spelling-py">spelling.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="evaluation.html">Evaluation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="image_processing.html">Image-Processing</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../feedback.html">Feedback</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ELIE</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scripts.html">Scripts</a></li>
+      <li class="breadcrumb-item active">Postprocessing</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/script_docs/postprocessing.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="postprocessing">
+<h1><a class="toc-backref" href="#id1" role="doc-backlink">Postprocessing</a><a class="headerlink" href="#postprocessing" title="Link to this heading"></a></h1>
+<nav class="contents" id="contents">
+<p class="topic-title">Contents</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#postprocessing" id="id1">Postprocessing</a></p>
+<ul>
+<li><p><a class="reference internal" href="#description" id="id2">Description</a></p></li>
+<li><p><a class="reference internal" href="#scripts" id="id3">Scripts</a></p>
+<ul>
+<li><p><a class="reference internal" href="#process-py" id="id4">process.py</a></p></li>
+<li><p><a class="reference internal" href="#spelling-py" id="id5">spelling.py</a></p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+<section id="description">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Description</a><a class="headerlink" href="#description" title="Link to this heading"></a></h2>
+<p>If transcripts are generated automatically, they might include spelling errors or additional symbols introduced during OCR inaccuracies. Factors such as paper imperfections (scratches, holes, etc.), suboptimal image quality, or insufficient contrast between the text and background could contribute to these issues.
+While the image pre-processing stage commonly addresses these challenges, there are instances where post-processing remains necessary.
+Key post-processing steps encompass:</p>
+<ol class="arabic simple">
+<li><p>Transcript Categorization</p></li>
+<li><p>Vocabulary Generation and Spelling Correction</p></li>
+</ol>
+</section>
+<section id="scripts">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Scripts</a><a class="headerlink" href="#scripts" title="Link to this heading"></a></h2>
+<p>For usage information, run any of these scripts with the option –help.</p>
+<section id="process-py">
+<h3><a class="toc-backref" href="#id4" role="doc-backlink">process.py</a><a class="headerlink" href="#process-py" title="Link to this heading"></a></h3>
+<p>The script, <cite>process.py</cite>, categorizes transcripts into four groups: “nuris,” empty transcripts, nonsense transcripts, and plausible transcripts.
+Plausible transcripts undergo correction by eliminating non-ASCII and non-alphanumeric symbols before being saved as <cite>corrected_transcripts.json</cite>.
+At the end one json file per category is saved in the output folder.</p>
+<blockquote>
+<div><p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Token Length &amp; Plausibility:</strong> Process OCR output, identify Nuri and empty labels, and correct plausible labels. Remove non-ASCII, non-alphanumeric, and pipe characters.</p></li>
+<li><p><strong>Saving Transcripts:</strong> Saves categorized transcripts as CSV and JSON files in the specified output directory. Resulting files include “nuris.csv,” “empty_transcripts.csv,” “plausible_transcripts.json,” and “corrected_transcripts.json.”</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Usage:</strong></p>
+<blockquote>
+<div><p>To run the file make sure you are in the folder “postprocessing” and use the following command:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>process.py<span class="w"> </span><span class="o">[</span>-h<span class="o">]</span><span class="w"> </span>-j<span class="w"> </span>&lt;ocr-json&gt;<span class="w"> </span>-o<span class="w"> </span>&lt;out-dir&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="spelling-py">
+<h3><a class="toc-backref" href="#id5" role="doc-backlink">spelling.py</a><a class="headerlink" href="#spelling-py" title="Link to this heading"></a></h3>
+<p>The script <cite>spelling.py</cite> verifies and corrects spelling mistakes by computing the Edit distance between words occurring less than 2 times and the 20 most common words in the transcripts.
+If the Edit distance falls below or equals a specified threshold, the script replaces the word with a frequently appearing word. This process assumes that the frequently used word represents the correctly spelled version of the word in question.</p>
+<blockquote>
+<div><p><strong>Key Features:</strong></p>
+<blockquote>
+<div><ol class="arabic simple">
+<li><p><strong>Extract:</strong> Extracts unique words from OCR-transcribed text. Extract the words with the highest occurrence from a given vocabulary.</p></li>
+<li><p><strong>Data Processing:</strong> Tokenizes text labels, filters tokens based on length and content criteria.</p></li>
+<li><p><strong>Fix Spelling:</strong> Implements a function to correct spelling mistakes in transcripts based on provided vocabulary and specified parameters. Uses the JiWER library for calculating the character error rate (CER) between words to determine potential corrections. Saves corrected transcripts in a JSON file named <cite>spell_checked_transcripts.json</cite>.</p></li>
+</ol>
+</div></blockquote>
+<p><strong>Parameters:</strong></p>
+<p class="attribution">—transcripts: is the file you want correct transcripts from. It makes sense to use <cite>corrected_transcripts.json</cite> that was created in the previous step (<cite>filter.py</cite>).</p>
+</div></blockquote>
+<blockquote>
+<div><p>–freq: is the number of the most frequent words that low-frequent words will be compared to.</p>
+<p class="attribution">—dist: threshold for Edit distance. Distance less/equal than this value will be considered to be a small one, so that the low-frequence word can be changed.</p>
+</div></blockquote>
+<blockquote>
+<div><p>–voc: (optional, per default False): path to the vocabulary.
+When no vocabulary is explicitly provided, the script generates a vocabulary containing each unique word along with its respective count, saving the result as <cite>vocabulary.csv</cite>. If a vocabulary is already available, it can be passed as input to optimize processing time.
+The corrected transcripts are then stored as <cite>spell_checked_transcripts.json</cite>.</p>
+<p><strong>Usage:</strong></p>
+<p>To run the file make sure you are in the folder “postprocessing” and use the following command (example):</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>fix_spelling.py<span class="w"> </span>--transcripts<span class="w"> </span>corrected_transcripts.json<span class="w"> </span>--freq<span class="w"> </span><span class="m">20</span><span class="w"> </span>--dist<span class="w"> </span><span class="m">0</span>.34
+</pre></div>
+</div>
+</div></blockquote>
+</div></blockquote>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../scripts.html" class="btn btn-neutral float-left" title="Scripts" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="evaluation.html" class="btn btn-neutral float-right" title="Evaluation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

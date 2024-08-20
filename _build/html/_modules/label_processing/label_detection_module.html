@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>label_processing.label_detection_module &mdash; ELIE 1.0.0 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=8d563738"></script>
+        <script src="../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="../../index.html">
+            
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">ELIE Documentation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">Collection Mining - Entomological Label Information Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tutorial.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../flowchart.html">Flowchart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../scripts.html">Scripts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../feedback.html">Feedback</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ELIE</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">label_processing.label_detection_module</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for label_processing.label_detection_module</h1><div class="highlight"><pre>
+<span></span><span class="c1"># Import third-party libraries</span>
+<span class="kn">import</span> <span class="nn">cv2</span>
+<span class="kn">import</span> <span class="nn">torch</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">glob</span>
+<span class="kn">import</span> <span class="nn">detecto.utils</span>
+<span class="kn">import</span> <span class="nn">concurrent.futures</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span> <span class="nn">detecto.core</span> <span class="kn">import</span> <span class="n">Model</span>
+<span class="kn">import</span> <span class="nn">label_processing.utils</span>
+
+
+<span class="c1">#---------------------Image Segmentation---------------------#</span>
+
+
+<div class="viewcode-block" id="PredictLabel">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.PredictLabel">[docs]</a>
+<span class="k">class</span> <span class="nc">PredictLabel</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Class for predicting labels using a trained object detection model.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        path_to_model (str): Path to the trained model file.</span>
+<span class="sd">        classes (list): List of classes used in the model.</span>
+<span class="sd">        jpg_path (str|Path|None): Path to a specific JPG file for prediction.</span>
+<span class="sd">        threshold (float): Threshold value for scores. Defaults to 0.8.</span>
+<span class="sd">        model (detecto.core.Model): Trained object detection model.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path_to_model</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">classes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span>
+                 <span class="n">jpg_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.8</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Init Method for the PredictLabel Class.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            path_to_model (str): Path to the model.</span>
+<span class="sd">            classes (list): List of classes.</span>
+<span class="sd">            jpg_path (str|Path|None): Path to JPG file for prediction.</span>
+<span class="sd">            threshold (float, optional): Threshold value for scores.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span> <span class="o">=</span> <span class="n">path_to_model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">classes</span> <span class="o">=</span> <span class="n">classes</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">jpg_path</span> <span class="o">=</span> <span class="n">jpg_path</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">retrieve_model</span><span class="p">()</span>
+
+        
+    <span class="nd">@property</span>
+    <span class="k">def</span> <span class="nf">jpg_path</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;str|Path|None: Property for JPG path.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_jpg_path</span>
+
+    <span class="nd">@jpg_path</span><span class="o">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">jpg_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">jpg_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Setter for JPG path.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">jpg_path</span> <span class="o">==</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_jpg_path</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">elif</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">jpg_path</span><span class="p">,</span> <span class="nb">str</span><span class="p">)):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_jpg_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">jpg_path</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">jpg_path</span><span class="p">,</span><span class="n">Path</span><span class="p">)):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_jpg_path</span> <span class="o">=</span> <span class="n">jpg_path</span>
+            
+<div class="viewcode-block" id="PredictLabel.retrieve_model">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.PredictLabel.retrieve_model">[docs]</a>
+    <span class="k">def</span> <span class="nf">retrieve_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">detecto</span><span class="o">.</span><span class="n">core</span><span class="o">.</span><span class="n">Model</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Retrieve the trained object detection model.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            detecto.core.Model: Trained object detection model.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Model file &#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span><span class="si">}</span><span class="s2">&#39; not found.&quot;</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">getsize</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Model file &#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span><span class="si">}</span><span class="s2">&#39; is empty.&quot;</span><span class="p">)</span>
+        
+        <span class="n">model_type</span> <span class="o">=</span> <span class="n">Model</span><span class="o">.</span><span class="n">DEFAULT</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes</span><span class="p">,</span> <span class="n">model_name</span><span class="o">=</span><span class="n">model_type</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">get_internal_model</span><span class="p">()</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span><span class="p">,</span> <span class="n">map_location</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">_device</span><span class="p">),</span>
+                <span class="n">strict</span><span class="o">=</span><span class="kc">False</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error loading model file &#39;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">path_to_model</span><span class="si">}</span><span class="s2">&#39;: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        
+        <span class="k">return</span> <span class="n">model</span></div>
+
+    
+<div class="viewcode-block" id="PredictLabel.class_prediction">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.PredictLabel.class_prediction">[docs]</a>
+    <span class="k">def</span> <span class="nf">class_prediction</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">jpg_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Predict labels for a given JPG file.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            jpg_path (Path): Path to the JPG file.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            pd.DataFrame: Pandas DataFrame with prediction results.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">jpg_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">jpg_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">jpg_path</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">detecto</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">read_image</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">jpg_path</span><span class="p">))</span>
+        <span class="n">predictions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+        <span class="n">labels</span><span class="p">,</span> <span class="n">boxes</span><span class="p">,</span> <span class="n">scores</span> <span class="o">=</span> <span class="n">predictions</span>
+        
+        <span class="n">entries</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># List to store all entries for each label</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">labelname</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">labels</span><span class="p">):</span>
+            <span class="n">entry</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">jpg_path</span><span class="o">.</span><span class="n">name</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;class&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">labelname</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;score&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">scores</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;xmin&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;ymin&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;xmax&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">entry</span><span class="p">[</span><span class="s1">&#39;ymax&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span>
+            <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>  <span class="c1"># Append entry to the list </span>
+        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="prediction_parallel">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.prediction_parallel">[docs]</a>
+<span class="k">def</span> <span class="nf">prediction_parallel</span><span class="p">(</span><span class="n">jpg_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">predictor</span><span class="p">:</span> <span class="n">PredictLabel</span><span class="p">,</span>
+                        <span class="n">n_processes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Perform predictions for all JPG files in a directory with parallel processing.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        jpg_dir (Path|str): Path to JPG files for prediction.</span>
+<span class="sd">        predictor (PredictLabel): Prediction instance.</span>
+<span class="sd">        n_processes (int): Number of processes for parallel execution.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: Pandas DataFrame containing the predictions.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">jpg_dir</span><span class="p">,</span> <span class="n">Path</span><span class="p">):</span>
+        <span class="n">jpg_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">jpg_dir</span><span class="p">)</span>
+
+    <span class="n">file_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">jpg_dir</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">&quot;*.jpg&quot;</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">n_processes</span><span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">predictor</span><span class="o">.</span><span class="n">class_prediction</span><span class="p">,</span> <span class="n">file_names</span><span class="p">)</span>
+
+    <span class="n">final_results</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># merge list of lists to single list</span>
+    <span class="nb">map</span><span class="p">(</span><span class="n">final_results</span><span class="o">.</span><span class="n">extend</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="clean_predictions">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.clean_predictions">[docs]</a>
+<span class="k">def</span> <span class="nf">clean_predictions</span><span class="p">(</span><span class="n">jpg_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                      <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Filter predictions based on a threshold and save the results to a CSV file.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        jpg_dir (Path): Path to the directory with JPG files.</span>
+<span class="sd">        dataframe (pd.DataFrame): Pandas DataFrame with predictions.</span>
+<span class="sd">        threshold (float): Threshold value for scores.</span>
+<span class="sd">        out_dir (str): Output directory for saving the CSV file.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        pd.DataFrame: Pandas DataFrame with filtered results.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Filter coordinates&quot;</span><span class="p">)</span>
+    <span class="n">colnames</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;score&#39;</span><span class="p">,</span> <span class="s1">&#39;xmin&#39;</span><span class="p">,</span> <span class="s1">&#39;ymin&#39;</span><span class="p">,</span> <span class="s1">&#39;xmax&#39;</span><span class="p">,</span> <span class="s1">&#39;ymax&#39;</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">header</span> <span class="ow">in</span> <span class="n">colnames</span><span class="p">:</span>
+        <span class="n">dataframe</span><span class="p">[</span><span class="n">header</span><span class="p">]</span> <span class="o">=</span> <span class="n">dataframe</span><span class="p">[</span><span class="n">header</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">&#39;str&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span>\
+            <span class="n">extractall</span><span class="p">(</span><span class="s1">&#39;(\d+.\d+)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">dataframe</span> <span class="o">=</span> <span class="n">dataframe</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">dataframe</span><span class="p">[</span><span class="s1">&#39;score&#39;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">]</span>
+    <span class="n">dataframe</span><span class="p">[[</span><span class="s1">&#39;xmin&#39;</span><span class="p">,</span> <span class="s1">&#39;ymin&#39;</span><span class="p">,</span><span class="s1">&#39;xmax&#39;</span><span class="p">,</span><span class="s1">&#39;ymax&#39;</span><span class="p">]]</span> <span class="o">=</span> \
+        <span class="n">dataframe</span><span class="p">[[</span><span class="s1">&#39;xmin&#39;</span><span class="p">,</span> <span class="s1">&#39;ymin&#39;</span><span class="p">,</span><span class="s1">&#39;xmax&#39;</span><span class="p">,</span><span class="s1">&#39;ymax&#39;</span><span class="p">]]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s1">&#39;0&#39;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">out_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">parent_dir</span> <span class="o">=</span> <span class="n">jpg_dir</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>  <span class="c1">#get parent of jpg_dir</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">parent_dir</span> <span class="o">=</span> <span class="n">out_dir</span>
+    <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">jpg_dir</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">_predictions.csv&quot;</span>
+    <span class="n">csv_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">parent_dir</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="n">dataframe</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">csv_path</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">The csv_file </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> has been successfully saved in </span><span class="si">{</span><span class="n">out_dir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">dataframe</span></div>
+
+
+
+<span class="c1">#---------------------Image Cropping---------------------#    </span>
+    
+
+<div class="viewcode-block" id="crop_picture">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.crop_picture">[docs]</a>
+<span class="k">def</span> <span class="nf">crop_picture</span><span class="p">(</span><span class="n">img_raw</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+                 <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">coordinates</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Crop the picture using the given coordinates.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        img_raw (numpy.ndarray): Input JPG converted to a numpy matrix by cv2.</span>
+<span class="sd">        path (str): Path where the picture should be saved.</span>
+<span class="sd">        filename (str): Name of the picture.</span>
+<span class="sd">        coordinates: Coordinates for cropping.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">xmin</span> <span class="o">=</span> <span class="n">coordinates</span><span class="p">[</span><span class="s1">&#39;xmin&#39;</span><span class="p">]</span>
+    <span class="n">ymin</span> <span class="o">=</span> <span class="n">coordinates</span><span class="p">[</span><span class="s1">&#39;ymin&#39;</span><span class="p">]</span>
+    <span class="n">xmax</span> <span class="o">=</span> <span class="n">coordinates</span><span class="p">[</span><span class="s1">&#39;xmax&#39;</span><span class="p">]</span>
+    <span class="n">ymax</span> <span class="o">=</span> <span class="n">coordinates</span><span class="p">[</span><span class="s1">&#39;ymax&#39;</span><span class="p">]</span>
+    <span class="n">filepath</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="n">crop</span> <span class="o">=</span> <span class="n">img_raw</span><span class="p">[</span><span class="n">ymin</span><span class="p">:</span><span class="n">ymax</span><span class="p">,</span> <span class="n">xmin</span><span class="p">:</span><span class="n">xmax</span><span class="p">]</span>
+    <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="n">crop</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="create_crops">
+<a class="viewcode-back" href="../../label_processing.html#label_processing.label_detection_module.create_crops">[docs]</a>
+<span class="k">def</span> <span class="nf">create_crops</span><span class="p">(</span><span class="n">jpg_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
+                 <span class="n">out_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Creates crops by using the csv from applying the model and the original</span>
+<span class="sd">    pictures inside a directory.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        jpg_dir (): path to directory with jpgs.</span>
+<span class="sd">        dataframe (str): path to csv file.</span>
+<span class="sd">        out_dir (Path): path to the target directory to save the cropped jpgs.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">dir_path</span> <span class="o">=</span> <span class="n">jpg_dir</span>
+    <span class="n">out_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
+    <span class="n">new_dir_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dir_path</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">&quot;_cropped&quot;</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">out_dir</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="n">new_dir_name</span><span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    
+    <span class="k">for</span> <span class="n">filepath</span> <span class="ow">in</span> <span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dir_path</span><span class="p">,</span> <span class="s1">&#39;*.jpg&#39;</span><span class="p">)):</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">dataframe</span><span class="p">[</span><span class="n">dataframe</span><span class="o">.</span><span class="n">filename</span> <span class="o">==</span> <span class="n">filename</span><span class="p">]</span>
+        <span class="n">image_raw</span> <span class="o">=</span> <span class="n">label_processing</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">load_jpg</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
+        <span class="n">label_id</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span>
+        <span class="n">label_occ</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+            <span class="n">occ</span> <span class="o">=</span> <span class="n">label_occ</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">label_id</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">occ</span><span class="si">}</span><span class="s2">.jpg&quot;</span>
+            <span class="n">coordinates</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;xmin&#39;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">xmin</span><span class="p">),</span> <span class="s1">&#39;ymin&#39;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">ymin</span><span class="p">),</span>
+                           <span class="s1">&#39;xmax&#39;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">xmax</span><span class="p">),</span> <span class="s1">&#39;ymax&#39;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">ymax</span><span class="p">)}</span>
+            <span class="n">crop_picture</span><span class="p">(</span><span class="n">image_raw</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="o">**</span><span class="n">coordinates</span><span class="p">)</span>
+            <span class="n">label_occ</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">label_id</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">The images have been successfully saved in </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
