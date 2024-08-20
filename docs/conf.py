@@ -25,7 +25,7 @@ html_static_path = []
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = 'renku'
+html_theme = 'sphinx_rtd_theme'
 autodoc_mock_imports = ['google.cloud']
 
 import sys, os
