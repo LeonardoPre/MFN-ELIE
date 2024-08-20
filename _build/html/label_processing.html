@@ -98,7 +98,10 @@
 <li class="toctree-l4"><a class="reference internal" href="#label_processing.utils.save_json"><code class="docutils literal notranslate"><span class="pre">save_json()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#label-processing-vision-module">label_processing.vision module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-label_processing.ocr_vision">label_processing.ocr_vision module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#label_processing.ocr_vision.VisionApi"><code class="docutils literal notranslate"><span class="pre">VisionApi</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#module-label_processing">Module contents</a></li>
 </ul>
 </li>
@@ -730,8 +733,53 @@ path (str): path were the json should be saved</p>
 </dd></dl>
 
 </section>
-<section id="label-processing-vision-module">
-<h2>label_processing.vision module<a class="headerlink" href="#label-processing-vision-module" title="Link to this heading"></a></h2>
+<section id="module-label_processing.ocr_vision">
+<span id="label-processing-ocr-vision-module"></span><h2>label_processing.ocr_vision module<a class="headerlink" href="#module-label_processing.ocr_vision" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="label_processing.ocr_vision.VisionApi">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">label_processing.ocr_vision.</span></span><span class="sig-name descname"><span class="pre">VisionApi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">image</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credentials</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/label_processing/ocr_vision.html#VisionApi"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#label_processing.ocr_vision.VisionApi" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Class for interacting with the Google Cloud Vision API for OCR tasks on images.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="label_processing.ocr_vision.VisionApi.process_string">
+<span class="sig-name descname"><span class="pre">process_string</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result_raw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/label_processing/ocr_vision.html#VisionApi.process_string"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#label_processing.ocr_vision.VisionApi.process_string" title="Link to this definition"></a></dt>
+<dd><p>Process the Google Vision OCR output, replacing newlines with spaces and encoding as specified.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>result_raw (str): Raw output string directly from Google Vision.</p>
+</dd>
+<dt>Returns:</dt><dd><p>str: Processed string.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="label_processing.ocr_vision.VisionApi.read_image">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credentials</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'utf8'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#label_processing.ocr_vision.VisionApi" title="label_processing.ocr_vision.VisionApi"><span class="pre">VisionApi</span></a></span></span><a class="reference internal" href="_modules/label_processing/ocr_vision.html#VisionApi.read_image"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#label_processing.ocr_vision.VisionApi.read_image" title="Link to this definition"></a></dt>
+<dd><p>Read an image file and return an instance of the VisionApi class.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>path (str): Path to the image file.
+credentials (str): Path to the credentials JSON file.
+encoding (str, optional): Encoding for the result (‘ascii’ or ‘utf8’). Defaults to ‘utf8’.</p>
+</dd>
+<dt>Returns:</dt><dd><p>VisionApi: Instance of the VisionApi class.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="label_processing.ocr_vision.VisionApi.vision_ocr">
+<span class="sig-name descname"><span class="pre">vision_ocr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/label_processing/ocr_vision.html#VisionApi.vision_ocr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#label_processing.ocr_vision.VisionApi.vision_ocr" title="Link to this definition"></a></dt>
+<dd><p>Perform the actual API call, handle errors, and return the processed transcription.</p>
+<dl class="simple">
+<dt>Raises:</dt><dd><p>Exception: Raises an exception if the API does not respond.</p>
+</dd>
+<dt>Returns:</dt><dd><p>dict[str, str]: Dictionary with the filename and the transcript.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 <section id="module-label_processing">
 <span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-label_processing" title="Link to this heading"></a></h2>
