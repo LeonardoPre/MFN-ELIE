@@ -52,10 +52,10 @@ label\_processing.utils module
    :undoc-members:
    :show-inheritance:
 
-label\_processing.vision module
--------------------------------
+label\_processing.ocr_vision module
+-----------------------------------
 
-.. automodule:: label_processing.vision
+.. automodule:: label_processing.ocr_vision
    :members:
    :undoc-members:
    :show-inheritance:
