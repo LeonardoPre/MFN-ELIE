@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <!-- You can provide your own stylesheet link or other customizations -->
+    <link rel="stylesheet" href="{{ pathto('_static/custom.css', 1) }}" type="text/css">
+    {% block styles %}
+    <!-- Default styles or custom styles can go here -->
+    {% endblock %}
+</head>
+<body>
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
