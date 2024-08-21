@@ -37,6 +37,7 @@ setup(
         "pytesseract",
         "regex",
         "renku-sphinx-theme",
+        "cloud_sptheme",
         "scikit-learn",
         "seaborn",
         "sphinx-rtd-theme",
