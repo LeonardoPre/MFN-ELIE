@@ -1,5 +1,5 @@
 Sphinx==7.4.7
-sphinx_rtd_theme
+sphinx-rtd-theme
 sphinxcontrib-applehelp==1.0.7
 sphinxcontrib-devhelp==1.0.5
 sphinxcontrib-htmlhelp==2.0.4
@@ -8,5 +8,5 @@ sphinxcontrib-jsmath==1.0.1
 sphinxcontrib-qthelp==1.0.6
 sphinxcontrib-serializinghtml==1.1.9
 renku-sphinx-theme
-docutils==0.18.1
-alabaster==0.7.13
+docutils>=0.20,<0.22
+alabaster==0.7.14
