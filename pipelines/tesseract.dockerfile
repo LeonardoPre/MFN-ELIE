@@ -10,5 +10,3 @@ RUN yes | apt-get install tesseract-ocr
 RUN yes | apt install libtesseract-dev
 RUN yes | apt-get install python3-opencv
 RUN pip install -r tesseract.txt
-
-CMD ["bash"]

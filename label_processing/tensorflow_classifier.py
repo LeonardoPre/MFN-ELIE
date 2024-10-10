@@ -127,7 +127,7 @@ def filter_pictures(jpg_dir: Path, dataframe: pd.DataFrame, out_dir: Path = Path
     for filepath in glob.glob(os.path.join(jpg_dir, '*.jpg')):
         filename = os.path.basename(filepath)
         match = dataframe[dataframe.filename == filename]
-        image_raw = utils.load_jpg(filepath)
+        image_raw = cv2.imread(filepath)
         label_id = Path(filename).stem
         for _, row in match.iterrows():
             pic_class = row['class']

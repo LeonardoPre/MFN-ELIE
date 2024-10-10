@@ -3,7 +3,6 @@ import os
 import re
 import json
 import pandas as pd
-import cv2
 from typing import Optional
 import numpy as np
 

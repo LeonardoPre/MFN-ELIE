@@ -221,7 +221,7 @@ def create_crops(jpg_dir: Path, dataframe: pd.DataFrame,
     for filepath in glob.glob(os.path.join(dir_path, '*.jpg')):
         filename = os.path.basename(filepath)
         match = dataframe[dataframe.filename == filename]
-        image_raw = label_processing.utils.load_jpg(filepath)
+        image_raw = cv2.imread(filepath)
         label_id = Path(filename).stem
         label_occ = []
         for _, row in match.iterrows():

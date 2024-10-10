@@ -11,3 +11,21 @@ services:
       dockerfile: pipelines/tesseract.dockerfile
     volumes:
       - ./data:/app/data
+    command:
+      python3 tesseract.py -d data/cropped_pictures -o data/
+  
+  postprocessing:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      postprocessing
+    build: 
+      context: .
+      dockerfile: pipelines/postprocessing.dockerfile
+    volumes:
+      - ./data:/app/data
+    command:
+      python3 process.py -j data/ocr_preprocessed.json -o data/
+    depends_on:
+      tesseract:  
+        condition: service_completed_successfully
