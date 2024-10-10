@@ -1,11 +1,13 @@
 version: '3'
 
 services:
-  classifier:
-    build: .
-    # volumes:
-    #   - ./unit_tests/testdata/cropped_pictures:/unit_tests/testdata/cropped_pictures
-    #   - ./unit_tests/testdata/output/from_docker:/unit_tests/testdata/output/from_docker
-# volumes:
-#   input_pictures: {}
-#   output_pictures: {}
+  tesseract:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      tesseract
+    build: 
+      context: .
+      dockerfile: pipelines/tesseract.dockerfile
+    volumes:
+      - ./data:/app/data
