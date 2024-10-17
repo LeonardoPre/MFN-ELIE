@@ -199,7 +199,7 @@ def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out
     Evaluates OCR predictions.
 
     Args:
-        ground_truth_file (str): path to ground truth data as a CSV
+        ground_truth_file (str): path to groundtruth data as a CSV
         predictions_file (str): path to OCR output as a json file
 
     Returns:
