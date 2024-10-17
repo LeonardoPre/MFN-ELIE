@@ -46,12 +46,21 @@ def get_gold_transcriptions(filename: str) -> dict:
     """
     gold_transcriptions = {}
     with open(filename, encoding='utf-8-sig') as file_in:
-        next(file_in)
-        for line in file_in:
+        next(file_in)  # Skip header
+        for line_number, line in enumerate(file_in, start=2):  # Start at line 2 since we skip the header
             line = line.strip()
-            line = line.split(';')
-            if line[0] != '':
-                gold_transcriptions[line[0]] = line[1]
+            line_content = line.split(';')
+            
+            # Log the content of the line for debugging purposes
+            print(f"Processing line {line_number}: {line_content}")
+            
+            # Ensure there are at least two elements
+            if len(line_content) >= 2 and line_content[0]:
+                gold_transcriptions[line_content[0]] = line_content[1]
+            else:
+                # Log more detailed information about problematic lines
+                print(f"Warning: Skipping malformed or empty line at line {line_number}: {line_content}")
+    
     return gold_transcriptions
 
 
@@ -84,49 +93,105 @@ def calculate_scores(gold_text: str, predicted_text: str) -> tuple:
     return None
 
 
-def compare_transcriptions(gold_transcriptions: dict, ocr_transcriptions: list, file_name: str) -> tuple:
+def compare_transcriptions(gold_transcriptions: dict, predicted_transcriptions: list, output_file: str) -> tuple:
     """
-    Writes evaluation results into a csv table.
+    Compares the transcriptions between the ground truth (CSV) and predicted OCR outputs (JSON),
+    and calculates the Word Error Rate (WER) and Character Error Rate (CER) for the common IDs.
 
     Args:
-        gold_transcriptions (dict): groundtruth data as a dictionary
-        ocr_transcriptions (list): predicted transcriptions as a list of dicts
-        file_name (str): the name of a CSV file which will be created
+        gold_transcriptions (dict): A dictionary containing the ground truth transcriptions 
+                                    with the form {'ID': 'text'} loaded from the CSV file.
+        predicted_transcriptions (list): A list of dictionaries, where each dictionary represents 
+                                         a predicted transcription with the form {'ID': 'text'} from the JSON file.
+        output_file (str): The file path where the CSV output of ID, Gold, Predicted, WER, and CER will be saved.
 
     Returns:
-        all_wers, all_cers (tuple): tuple of two lists with scores
+        tuple: A tuple containing two lists:
+               - all_wers: List of Word Error Rates (WER) for each compared transcription.
+               - all_cers: List of Character Error Rates (CER) for each compared transcription.
     """
+
     all_wers = []
     all_cers = []
-    f = open(f'{file_name}', 'w')
-    writer = csv.writer(f)
-    writer.writerow(["File ID", "Reference text", "OCR output", "WER", "CER"])
-    for transcript_info in ocr_transcriptions:
-        gold = gold_transcriptions[transcript_info["ID"]]
-        predicted = transcript_info["text"]
-        scores = calculate_scores(gold, predicted)
-        if scores is not None:
-            all_wers.append(scores[0])
-            all_cers.append(scores[1])
-            writer.writerow([transcript_info["ID"], gold, predicted, scores[0], scores[1]])
-    f.close()
+
+    # Normalize the keys of the gold_transcriptions dictionary (lowercase, strip spaces)
+    normalized_gold_transcriptions = {k.strip().lower(): v for k, v in gold_transcriptions.items()}
+    
+    # Normalize the IDs in the predicted transcriptions (lowercase, strip spaces)
+    predicted_ids = {entry["ID"].strip().lower() for entry in predicted_transcriptions}
+    
+    # Find common IDs between both sets
+    common_ids = predicted_ids.intersection(normalized_gold_transcriptions.keys())
+
+    print(f"Total IDs in ground truth (CSV): {len(normalized_gold_transcriptions)}")
+    print(f"Total IDs in predictions (JSON): {len(predicted_ids)}")
+    print(f"Common IDs: {len(common_ids)}")
+
+    with open(output_file, 'w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(["ID", "Gold", "Predicted", "WER", "CER"])
+
+        # Process only common IDs found in both files
+        for transcript_info in predicted_transcriptions:
+            transcript_id = transcript_info["ID"].strip().lower()
+
+            # Check if the current ID is in the common_ids set
+            if transcript_id in common_ids:
+                gold = normalized_gold_transcriptions[transcript_id]
+                predicted = transcript_info["text"]
+
+                try:
+                    # Calculate scores (WER and CER)
+                    scores = calculate_scores(gold, predicted)
+
+                    if scores is not None:
+                        all_wers.append(scores[0])
+                        all_cers.append(scores[1])
+                        writer.writerow([transcript_info["ID"], gold, predicted, scores[0], scores[1]])
+                except EmptyReferenceError as e:
+                    print(f"Skipping ID '{transcript_info['ID']}' due to empty reference: {e}")
+    
     return all_wers, all_cers
 
 
-def create_plot(data: list, name: list, file_name: str) -> None:
+def create_plot(data: list, score_name: str, file_name: str) -> None:
     """
-    Create violin plots for the CER and WER scores respectively.
+    Create enhanced violin plot for the CER and WER scores with summary statistics.
 
     Args:
-        data (list): scores as a list
-        name (list): name of the future plot
-        file_name (str): the name of the file the plot will be saved in
+        data (list): List of scores (CERs or WERs).
+        score_name (str): Name of the score ('CERs' or 'WERs').
+        file_name (str): File path to save the plot.
     """
-    plot = pd.DataFrame(data, columns=[name])
-    sns.violinplot(data=plot[name], cut=1.0).set(title=name)
-    # plt.savefig(f'{name}.png')
-    plt.savefig(file_name)
-    print(f"Plot saved in {file_name}")
+    plt.figure(figsize=(10, 6))
+
+    # Convert data into a DataFrame for easier plotting
+    df = pd.DataFrame(data, columns=[score_name])
+
+    # Create the violin plot
+    sns.violinplot(data=df, inner="box", cut=1, palette="Set2")
+
+    # Add mean and median lines
+    mean_value = df[score_name].mean()
+    median_value = df[score_name].median()
+    
+    # Plot mean and median
+    plt.axhline(mean_value, color='r', linestyle='--', label=f'Mean: {mean_value:.2f}')
+    plt.axhline(median_value, color='g', linestyle='-', label=f'Median: {median_value:.2f}')
+
+    # Set titles and labels
+    plt.title(f"Distribution of {score_name} for USNM_CURC_CAM", fontsize=16)
+    plt.xlabel(f"{score_name}", fontsize=14)
+    plt.ylabel("Density", fontsize=14)
+    
+    # Add legend for mean and median
+    plt.legend()
+
+    # Save the plot
+    plt.savefig(file_name, dpi=300)  # Save with high resolution (300 DPI)
+    plt.close()
+    
+    print(f"Plot saved as {file_name}")
 
 
 def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out_dir: str) -> tuple:
@@ -134,7 +199,7 @@ def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out
     Evaluates OCR predictions.
 
     Args:
-        ground_truth_file (str): path to groundtruth data as a CSV
+        ground_truth_file (str): path to ground truth data as a CSV
         predictions_file (str): path to OCR output as a json file
 
     Returns:
@@ -142,10 +207,14 @@ def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out
     """
     ground_truth = get_gold_transcriptions(ground_truth_file)
     generated_transcriptions = get_predicted_transcriptions(predictions_file)
+    
+    # Compare only common data between CSV and JSON
     wers, cers = compare_transcriptions(ground_truth, generated_transcriptions, f"{out_dir}/ocr_evaluation.csv")
+    
     print(f"Mean CER: {round(np.mean(cers), 2)}, Mean WER: {round(np.mean(wers), 2)}")
     create_plot(cers, "CERs", f"{out_dir}/cers.png")
     create_plot(wers, "WERs", f"{out_dir}/wers.png")
+    
     return
 
 
