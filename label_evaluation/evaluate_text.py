@@ -138,7 +138,9 @@ def compare_transcriptions(gold_transcriptions: dict, predicted_transcriptions: 
             # Check if the current ID is in the common_ids set
             if transcript_id in common_ids:
                 gold = normalized_gold_transcriptions[transcript_id]
-                predicted = transcript_info["text"]
+                
+                # Normalize predicted transcription by converting to a single line (removing newlines)
+                predicted = transcript_info["text"].replace('\n', ' ').replace('\r', ' ').strip()
 
                 try:
                     # Calculate scores (WER and CER)
