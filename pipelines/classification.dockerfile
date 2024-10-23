@@ -1,0 +1,14 @@
+FROM python:3.10.14-bullseye
+WORKDIR /app
+RUN mkdir /app/label_processing
+COPY ./label_processing/utils.py /app/label_processing/utils.py
+
+COPY ./label_processing/tensorflow_classifier.py /app/label_processing/tensorflow_classifier.py
+RUN mkdir -p /app/scripts/processing
+
+COPY ./scripts/processing/classifiers.py /app/classifiers.py
+COPY ./pipelines/requirements/classifier.txt /app/classifier.txt
+RUN mkdir /
+RUN apt-get update
+RUN yes | apt-get install python3-opencv
+RUN pip install -r classifier.txt

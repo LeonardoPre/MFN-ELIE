@@ -1,6 +1,19 @@
 version: '3'
 
 services:
+  classification:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      classification
+    build: 
+      context: .
+      dockerfile: pipelines/classification.dockerfile
+    volumes:
+      - ./data:/app/data
+    command:
+      python3 scripts/processing/classifiers.py -m 2 -j data/cropped_pictures -o data/
+
   tesseract:
     stdin_open: true # docker run -i
     tty: true        # docker run -t
@@ -12,7 +25,10 @@ services:
     volumes:
       - ./data:/app/data
     command:
-      python3 tesseract.py -d data/cropped_pictures -o data/
+      python3 tesseract.py -d data/printed -o data/
+    depends_on:
+      classification:  
+        condition: service_completed_successfully
   
   postprocessing:
     stdin_open: true # docker run -i

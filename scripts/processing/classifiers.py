@@ -44,6 +44,12 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        '-p', '--model-path',
+        type=str,
+        help=("Provide a path to the selected model file, instead of the default models.")
+    )
+
+    parser.add_argument(
         '-o', '--out_dir',
         type=str,
         default=os.getcwd(),
