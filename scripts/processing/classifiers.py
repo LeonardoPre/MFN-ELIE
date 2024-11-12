@@ -58,7 +58,7 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
-def get_model_path(model_int):
+def get_model_path(model_int) -> str:
     """
     Get the path to the selected model based on the model integer.
 
@@ -77,7 +77,7 @@ def get_model_path(model_int):
     return os.path.abspath(os.path.join(script_dir, model_paths.get(model_int)))
 
 
-def get_class_names(model_int):
+def get_class_names(model_int) -> list:
     """
     Get the class names based on the model integer.
 

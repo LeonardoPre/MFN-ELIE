@@ -86,7 +86,7 @@ def save_json(data: list[dict[str,str]], filename: str, path: str) -> None:
 #---------------------Check and correct NURIs---------------------#
 
 
-def check_text(transcript: str) -> bool:
+def check_text(transcript: str) -> str:
     """
     Check NURIs' format in OCR transcription json file outputs "text".
 
@@ -164,7 +164,7 @@ def load_jpg(filepath: str) -> np.ndarray:
     return jpg
 
 
-def load_json(file: str):
+def load_json(file: str) -> json:
     """
     Load JSON data from a file and deserialize it.
 

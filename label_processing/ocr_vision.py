@@ -33,7 +33,7 @@ class VisionApi:
         self.client = self._initialize_client(credentials)
 
     @staticmethod
-    def _initialize_client(credentials: str):
+    def _initialize_client(credentials: str) -> vision.ImageAnnotatorClient:
         """
         Initialize the Google Vision API client.
 

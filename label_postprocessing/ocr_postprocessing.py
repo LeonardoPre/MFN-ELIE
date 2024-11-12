@@ -10,8 +10,7 @@ NON_ASCII = re.compile(" [^\x00-\x7F] ")
 NON_ALPHA_NUM = re.compile("[^a-zA-Z\d\s]{2,}")
 PIPE = re.compile("[|]")
 
-
-def count_mean_token_length(tokens: str):
+def count_mean_token_length(tokens: str) -> float:
     """
     Calculates the mean length of tokens in a list.
 
@@ -29,7 +28,7 @@ def count_mean_token_length(tokens: str):
     return 0
 
 
-def is_plausible_prediction(transcript: str):
+def is_plausible_prediction(transcript: str) -> bool:
     """
     Checks if a transcript is a plausible prediction based on the average token length.
 
@@ -47,7 +46,7 @@ def is_plausible_prediction(transcript: str):
     return True
 
 
-def correct_transcript(transcript: str):
+def correct_transcript(transcript: str) -> str:
     """
     Performs corrections on a transcript, removing non-ASCII characters, multiple non-alphanumeric characters, and the pipe character.
 
@@ -66,7 +65,7 @@ def correct_transcript(transcript: str):
     return result
 
 
-def is_nuri(transcript: str):
+def is_nuri(transcript: str) -> bool:
     """
     Checks if a transcript starts with "http," indicating a Nuri.
 
@@ -80,7 +79,7 @@ def is_nuri(transcript: str):
         return True
 
 
-def is_empty(transcript: str):
+def is_empty(transcript: str) -> bool:
     """
     Checks if a transcript is empty.
 
@@ -94,7 +93,7 @@ def is_empty(transcript: str):
         return True
 
 
-def save_transcripts(transcripts: dict, file_name: str):
+def save_transcripts(transcripts: dict, file_name: str) -> None:
     """
     Saves transcripts as a CSV file.
 
@@ -106,7 +105,7 @@ def save_transcripts(transcripts: dict, file_name: str):
     data.to_csv(file_name)
 
 
-def save_json(transcripts: list, file_name: str):
+def save_json(transcripts: list, file_name: str) -> None:
     """
     Saves transcripts as a JSON file.
 
@@ -119,7 +118,7 @@ def save_json(transcripts: list, file_name: str):
         outfile.write(transcripts)
 
 
-def process_ocr_output(ocr_output: str):
+def process_ocr_output(ocr_output: str) -> None:
     """
     Processes OCR output, categorizing and saving transcripts based on Nuri, empty, plausible, and corrected.
 
