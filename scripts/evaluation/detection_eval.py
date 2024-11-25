@@ -104,7 +104,7 @@ if __name__ == "__main__":
         fig = iou_scores.box_plot_iou(df_concat, accuracy_txt_path=os.path.join(result_dir, 'accuracy_percentage.txt'))
         fig.update_layout(width=800, height=600)
         boxplot_filepath = os.path.join(result_dir, FILENAME_BOXPLOT)
-        pio.write_image(fig, boxplot_filepath, format="png")
+        pio.write_image(fig, boxplot_filepath, format="png", width=1800, height=1200, scale=1)
         print(f"The boxplot has been successfully saved in {boxplot_filepath}")
 
         end_time = time.time()

@@ -1,3 +1,4 @@
+# Import third-party libraries
 import jiwer
 import json
 import numpy as np
@@ -220,15 +221,3 @@ def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out
     create_plot(wers, "WERs", f"{out_dir}/wers.png")
     
     return
-
-
-# Main entry point for the script
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--gt", type=str, help="Path to ground truth CSV file")
-    parser.add_argument("--pred", type=str, help="Path to predictions JSON file")
-    parser.add_argument("--folder", nargs='?', default="result", help="Output folder to save results")
-    args = parser.parse_args()
-
-    # Call the main evaluation function
-    evaluate_text_predictions(args.gt, args.pred, args.folder)
