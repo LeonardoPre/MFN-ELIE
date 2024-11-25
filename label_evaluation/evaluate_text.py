@@ -1,4 +1,3 @@
-# Import third-party libraries
 import jiwer
 import json
 import numpy as np
@@ -9,74 +8,99 @@ import seaborn as sns
 import pandas as pd
 import warnings
 import argparse
+from editdistance import eval
 
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
 
+# Custom exception for empty reference error
 class EmptyReferenceError(Exception):
     def __init__(self, message=None):
         self.message = message
         super().__init__(message)
 
 
-def get_predicted_transcriptions(filename: str) -> str:
+# Function to calculate Character Error Rate (CER)
+def calculate_cer(reference: list, hypothesis: list) -> float:
     """
-    Loads predictions from the OCR outputs as a json file.
+    Calculates the Character Error Rate (CER).
+    CER = (S + D + I) / N
+    where:
+        S = number of substitutions
+        D = number of deletions
+        I = number of insertions
+        N = length of the reference text
 
-    Args:
-        filename (str): path to the json file
-
-    Returns:
-        transcriptions (str): loaded json file
+    :param reference: list of reference strings (ground truth)
+    :param hypothesis: list of hypothesis strings (predicted text)
+    :return: CER as a float
     """
-    with open(filename) as f:
-        transcriptions = json.load(f)
-    return transcriptions
+    # Ensure we have at least one reference text
+    if not reference or len(reference[0]) == 0:
+        return 0.0
+
+    # Calculate character-level edit distance
+    edit_distance = eval(reference[0], hypothesis[0])
+
+    # Get the length of the reference string
+    reference_length = len(reference[0])
+
+    # Calculate CER
+    cer = edit_distance / reference_length
+
+    return cer
 
 
-def get_gold_transcriptions(filename: str) -> dict:
+# Function to load gold transcriptions from a CSV file
+def get_gold_transcriptions(filename: str, sep: str = ',') -> dict:
     """
-    Loads predictions from the groundtruth transcriptions as a csv file.
-
-    Args:
-        filename (str): path to the groundtruth csv
-
-    Returns:
-        gold_transcriptions (dict): dictionary of the form {'ID': text}
+    Loads predictions from the groundtruth transcriptions as a CSV file.
     """
     gold_transcriptions = {}
+
     with open(filename, encoding='utf-8-sig') as file_in:
-        next(file_in)  # Skip header
-        for line_number, line in enumerate(file_in, start=2):  # Start at line 2 since we skip the header
-            line = line.strip()
-            line_content = line.split(';')
-            
-            # Log the content of the line for debugging purposes
-            print(f"Processing line {line_number}: {line_content}")
-            
-            # Ensure there are at least two elements
-            if len(line_content) >= 2 and line_content[0]:
-                gold_transcriptions[line_content[0]] = line_content[1]
-            else:
-                # Log more detailed information about problematic lines
-                print(f"Warning: Skipping malformed or empty line at line {line_number}: {line_content}")
-    
+        # Use tab delimiter for CSV
+        csv_reader = csv.reader(file_in, delimiter=sep)
+        next(csv_reader)  # Skip header
+
+        print("Reading CSV data...")
+
+        # Read the rows and print a few entries to debug
+        for line_number, line in enumerate(csv_reader, start=2):
+            if len(line) != 2:
+                print(f"Skipping malformed line {line_number}: {line}")
+                continue
+
+            # Clean up spaces
+            line = [field.strip() for field in line]
+
+            # Store transcription
+            gold_transcriptions[line[0]] = line[1]
+        
+        print(f"Total entries in ground truth (CSV): {len(gold_transcriptions)}")
+
     return gold_transcriptions
 
 
+# Function to load predicted transcriptions from a JSON file
+def load_json_predictions(filename: str) -> list:
+    """
+    Loads predictions from a JSON file.
+    """
+    with open(filename, 'r', encoding='utf-8-sig') as f:
+        predictions = json.load(f)
+        
+    print(f"Total entries in predictions (JSON): {len(predictions)}")
+    return predictions
+
+
+# Function to calculate WER and CER by comparing ground truth and predicted transcriptions
 def calculate_scores(gold_text: str, predicted_text: str) -> tuple:
     """
     Calculates CER and WER by comparing the predicted and groundtruth transcriptions.
-
-    Args:
-        gold_text (str): groundtruth transcription as a string
-        predicted_text (str): predicted transcription as a string
-
-    Returns:
-        wer, cer (tuple): tuple of the two scores/None
     """
     gold_text = gold_text.lower()
-    if gold_text.isspace() or len(gold_text) ==0:
+    if gold_text.isspace() or len(gold_text) == 0:
         raise EmptyReferenceError("The reference string is empty.")
     predicted_text = predicted_text.lower()
     if not gold_text.startswith("http") and not gold_text.startswith("MfN URI"):
@@ -93,24 +117,12 @@ def calculate_scores(gold_text: str, predicted_text: str) -> tuple:
     return None
 
 
+# Function to compare transcriptions from gold (CSV) and predicted (JSON)
 def compare_transcriptions(gold_transcriptions: dict, predicted_transcriptions: list, output_file: str) -> tuple:
     """
     Compares the transcriptions between the ground truth (CSV) and predicted OCR outputs (JSON),
     and calculates the Word Error Rate (WER) and Character Error Rate (CER) for the common IDs.
-
-    Args:
-        gold_transcriptions (dict): A dictionary containing the ground truth transcriptions 
-                                    with the form {'ID': 'text'} loaded from the CSV file.
-        predicted_transcriptions (list): A list of dictionaries, where each dictionary represents 
-                                         a predicted transcription with the form {'ID': 'text'} from the JSON file.
-        output_file (str): The file path where the CSV output of ID, Gold, Predicted, WER, and CER will be saved.
-
-    Returns:
-        tuple: A tuple containing two lists:
-               - all_wers: List of Word Error Rates (WER) for each compared transcription.
-               - all_cers: List of Character Error Rates (CER) for each compared transcription.
     """
-
     all_wers = []
     all_cers = []
 
@@ -156,14 +168,10 @@ def compare_transcriptions(gold_transcriptions: dict, predicted_transcriptions: 
     return all_wers, all_cers
 
 
+# Function to create and save the plot
 def create_plot(data: list, score_name: str, file_name: str) -> None:
     """
     Create enhanced violin plot for the CER and WER scores with summary statistics.
-
-    Args:
-        data (list): List of scores (CERs or WERs).
-        score_name (str): Name of the score ('CERs' or 'WERs').
-        file_name (str): File path to save the plot.
     """
     plt.figure(figsize=(10, 6))
 
@@ -182,7 +190,7 @@ def create_plot(data: list, score_name: str, file_name: str) -> None:
     plt.axhline(median_value, color='g', linestyle='-', label=f'Median: {median_value:.2f}')
 
     # Set titles and labels
-    plt.title(f"Distribution of {score_name} for USNM_CURC_CAM", fontsize=16)
+    plt.title(f"Distribution of {score_name} for MfN_LEP_SEASIA", fontsize=16)
     plt.xlabel(f"{score_name}", fontsize=14)
     plt.ylabel("Density", fontsize=14)
     
@@ -196,19 +204,13 @@ def create_plot(data: list, score_name: str, file_name: str) -> None:
     print(f"Plot saved as {file_name}")
 
 
+# Main evaluation function
 def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out_dir: str) -> tuple:
     """
     Evaluates OCR predictions.
-
-    Args:
-        ground_truth_file (str): path to groundtruth data as a CSV
-        predictions_file (str): path to OCR output as a json file
-
-    Returns:
-        wers, cers (tuple): tuple of two lists with scores
     """
     ground_truth = get_gold_transcriptions(ground_truth_file)
-    generated_transcriptions = get_predicted_transcriptions(predictions_file)
+    generated_transcriptions = load_json_predictions(predictions_file)
     
     # Compare only common data between CSV and JSON
     wers, cers = compare_transcriptions(ground_truth, generated_transcriptions, f"{out_dir}/ocr_evaluation.csv")
@@ -220,10 +222,13 @@ def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out
     return
 
 
+# Main entry point for the script
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--gt", type=str)
-    parser.add_argument("--pred", type=str)
-    parser.add_argument("--folder", nargs='?', default="result")
+    parser.add_argument("--gt", type=str, help="Path to ground truth CSV file")
+    parser.add_argument("--pred", type=str, help="Path to predictions JSON file")
+    parser.add_argument("--folder", nargs='?', default="result", help="Output folder to save results")
     args = parser.parse_args()
+
+    # Call the main evaluation function
     evaluate_text_predictions(args.gt, args.pred, args.folder)
