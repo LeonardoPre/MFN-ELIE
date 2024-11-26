@@ -160,32 +160,12 @@ def box_plot_iou(df_concat: pd.DataFrame, accuracy_txt_path: str = None) -> go.F
 
     # Update layout for better aesthetics
     fig.update_layout(
-        title=dict(
-            text="Label Detection IOU Scores Distribution", 
-            x=0.5,  # Center the title
-            font=dict(size=20, color='black'),  # Increase font size and color
-            pad=dict(t=20),  # Add padding to the top for better spacing
-        ),
-        yaxis=dict(
-            title="IOU Score",
-            title_font=dict(size=18),  # Larger y-axis title font
-            tickfont=dict(size=14),  # Larger tick font size
-            showgrid=True,  # Show grid lines for better readability
-            gridcolor='lightgray',  # Lighter grid lines for better appearance
-        ),
-        xaxis=dict(
-            title="Classes",  # Label the x-axis if needed, depending on data
-            title_font=dict(size=18),  # Larger x-axis title font
-            tickfont=dict(size=14),  # Larger tick font size
-            showgrid=True,  # Show grid lines for better readability
-            gridcolor='lightgray',  # Lighter grid lines for better appearance
-        ),
-        boxmode="group",  # This groups the box plots by class
-        plot_bgcolor="white",  # Set background color to white for a cleaner look
-        paper_bgcolor="white",  # Set paper background color
-        showlegend=False,  # Disable legend as it's not needed
-        margin=dict(l=50, r=50, t=100, b=50),  # Adjust margins for better spacing
-    )
+            width=800, height=600, font=dict(size=35),
+            xaxis=dict(title=dict(text='Classes', font=dict(size=35), standoff=50),
+            tickfont=dict(size=35)),
+            yaxis=dict(title=dict(text='IOU Score', font=dict(size=35), standoff=50),
+            tickfont=dict(size=35)),
+            title=dict(text='Label Detection IOU Scores Distribution', font=dict(size=40), x=0.5))
 
     # Calculate overall accuracy and save to text file if specified
     accuracy_percentage = df_concat['score'].mean() * 100
