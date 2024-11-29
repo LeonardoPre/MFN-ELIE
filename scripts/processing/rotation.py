@@ -43,6 +43,12 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        '-p', '--model_path',
+        metavar='',
+        type=str,
+        help=('Path to the trained model.')
+    )
+    parser.add_argument(
         '-i', '--input_image_dir',
         metavar='',
         type=str,
@@ -81,14 +87,13 @@ def main():
 <<<<<<< HEAD
 =======
     input_image_dir = args.input_image_dir
-    output_image_dir = args.output_image_dir
-    model_path = os.path.join(os.path.dirname(__file__), '../../models/rotation_model.h5')
+    output_image_dir = os.path.join(args.output_image_dir, "rotated")
+    model_path = os.path.join(os.path.dirname(__file__), args.model_path)
     if not os.path.exists(input_image_dir):
         print(f"Error: Input directory '{input_image_dir}' not found.")
     elif not os.path.exists(output_image_dir):
         print(f"Error: Output directory '{output_image_dir}' not found.")
     else:
-        predict_angles(input_image_dir, output_image_dir, model_path)
         print(f"\nThe rotated images have been successfully saved in {output_image_dir}")
 >>>>>>> c920b03 (pipeline)
     

@@ -19,7 +19,7 @@ def parse_arguments() -> argparse.Namespace:
     Returns:
         argparse.Namespace: Parsed command-line arguments.
     """
-    usage = 'classifiers.py [-h] -m <model number> -j <path to jpgs> -o <path to outputs>'
+    usage = 'classifiers.py [-h] [-m <model number>/-p <path to model> -c <path to classes>] -j <path to jpgs> -o <path to outputs>'
     
     # Define command-line arguments and their descriptions
     parser = argparse.ArgumentParser(
@@ -44,9 +44,15 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
-        '-p', '--model-path',
+        '-p', '--model_path',
         type=str,
         help=("Provide a path to the selected model file, instead of the default models.")
+    )
+
+    parser.add_argument(
+        '-c', '--classes_path',
+        type=str,
+        help=("Provide a class names file path, that corresponds to the selected model.")
     )
 
     parser.add_argument(
@@ -98,7 +104,26 @@ def get_class_names(model_int: int) -> list:
         2: ["handwritten", "printed"],
         3: ["multi", "single"]
     }
+<<<<<<< HEAD
     return class_names.get(model_int, [])
+=======
+    return class_names.get(model_int)
+
+def get_class_names_path(classes_path):
+    """
+    Get the class names based on the model path.
+
+    Args:
+        path (str): Path to the selected model file.
+
+    Returns:
+        list: List with the selected classes.
+    """
+    with open(classes_path, "r") as f:
+        class_names = f.read().splitlines()
+    return class_names
+
+>>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
 
 def main():
     """
@@ -107,6 +132,7 @@ def main():
     """
     start_time = time.time()
     args = parse_arguments()
+<<<<<<< HEAD
     
     if not os.path.exists(args.jpg_dir):
         print(f"Error: The input directory '{args.jpg_dir}' does not exist.")
@@ -138,6 +164,37 @@ def main():
         return
     
     print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
+=======
+    print(args.model)
+    #handle model path
+    if not args.model_path and args.model:
+        model_path = get_model_path(args.model)
+    elif not args.model and args.model_path and args.classes_path:
+        model_path = args.model_path
+    else:
+        raise ValueError("Please provide either a model number or a model path together with a class names path.")
+
+    if args.model:
+        class_names = get_class_names(args.model)
+    else:
+        class_names = get_class_names_path(args.classes_path)
+    
+    jpeg_dir = args.jpg_dir
+    out_dir = args.out_dir
+
+    # Call the Model
+    model = label_processing.tensorflow_classifier.get_model(model_path)
+
+    # Model Predictions and save CSV
+    df = label_processing.tensorflow_classifier.class_prediction(model, class_names, jpeg_dir, out_dir=out_dir)
+
+    # Save classified pictures
+    label_processing.tensorflow_classifier.filter_pictures(jpeg_dir, df, out_dir=out_dir)
+
+    end_time = time.time()
+    duration = end_time - start_time
+    print(f"Total time taken: {duration} seconds")
+>>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
 
 if __name__ == '__main__':
     main()

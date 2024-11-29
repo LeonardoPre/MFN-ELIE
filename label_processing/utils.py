@@ -24,7 +24,7 @@ def check_dir(dir) -> None:
         FileNotFoundError: raised if no jpg files are found in directory
     """
     if not any(file_name.endswith('.jpg') for file_name in os.listdir(dir)):
-        raise FileNotFoundError(("The directory given does not contain "
+        raise FileNotFoundError((f"The directory {dir} does not contain "
                                  "any jpg-files. You might have chosen the wrong"
                                  "directory?")) 
         
