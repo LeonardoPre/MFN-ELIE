@@ -91,7 +91,7 @@ def vision_caller(filename: str, client: vision.ImageAnnotatorClient, output_dir
         dict[str, str]: A dictionary containing the OCR result with 'ID', 'text', and 'bounding_boxes'.
     """
     if verbose:
-        print(f"[INFO] Processing file: {filename}")
+        print(f"Processing file: {filename}")
 
     try:
         with open(filename, 'rb') as image_file:
@@ -99,7 +99,7 @@ def vision_caller(filename: str, client: vision.ImageAnnotatorClient, output_dir
         image = vision.Image(content=content)
 
         if verbose:
-            print(f"[INFO] Calling Google Vision API for file: {filename}")
+            print(f"Calling Google Vision API for file: {filename}")
         
         response = client.text_detection(image=image)
         texts = response.text_annotations
@@ -119,7 +119,7 @@ def vision_caller(filename: str, client: vision.ImageAnnotatorClient, output_dir
 
     except Exception as e:
         if verbose:
-            print(f"[ERROR] OCR failed for file {filename}: {e}")
+            print(f"OCR failed for file {filename}: {e}")
         return {"ID": os.path.basename(filename), "text": "", "bounding_boxes": [], "error": str(e)}
 
     backup_file = os.path.join(output_dir, BACKUP_TSV)
@@ -127,7 +127,7 @@ def vision_caller(filename: str, client: vision.ImageAnnotatorClient, output_dir
         bf.write(f"{ocr_result['ID']}\t{ocr_result['text']}\n")
 
     if verbose:
-        print(f"[INFO] Finished processing file: {filename}")
+        print(f"Finished processing file: {filename}")
 
     return ocr_result
 
@@ -144,13 +144,13 @@ def detect_qr_code(image_path: str, verbose: bool) -> bool:
     """
     if not os.path.isfile(image_path):
         if verbose:
-            print(f"[ERROR] File not found: {image_path}")
+            print(f"File not found: {image_path}")
         return False
 
     image = cv2.imread(image_path)
     if image is None:
         if verbose:
-            print(f"[ERROR] Error reading image: {image_path}")
+            print(f"Error reading image: {image_path}")
         return False
 
     qr_detector = cv2.QRCodeDetector()
@@ -158,11 +158,11 @@ def detect_qr_code(image_path: str, verbose: bool) -> bool:
         data, bbox, _ = qr_detector.detectAndDecode(image)
         if data:
             if verbose:
-                print(f"[INFO] QR code detected in {image_path}")
+                print(f"QR code detected in {image_path}")
             return True
     except cv2.error as e:
         if verbose:
-            print(f"[ERROR] QR code detection error in {image_path}: {e}")
+            print(f"QR code detection error in {image_path}: {e}")
 
     return False
 
@@ -178,7 +178,7 @@ def main(crop_dir: str, credentials: str, output_dir: str, encoding: str = 'utf8
         verbose (bool, optional): Flag to enable verbose output. Defaults to False.
     """
     start_time = time.time()
-    print("[INFO] Starting OCR process...")
+    print("Starting OCR process...")
 
     # Initialize Vision API client
     client = vision.ImageAnnotatorClient(credentials=service_account.Credentials.from_service_account_file(credentials))
@@ -186,17 +186,17 @@ def main(crop_dir: str, credentials: str, output_dir: str, encoding: str = 'utf8
     
     filenames = glob.glob(os.path.join(crop_dir, "*.jpg"))
     if verbose:
-        print(f"[INFO] Total number of files found: {len(filenames)}")
+        print(f"Total number of files found: {len(filenames)}")
 
     # Filter out files containing QR codes
     filenames = [file for file in filenames if not detect_qr_code(file, verbose)]
     if verbose:
-        print(f"[INFO] Number of files to process after filtering QR codes: {len(filenames)}")
+        print(f"Number of files to process after filtering QR codes: {len(filenames)}")
 
     results_json = [vision_caller(filename, client, output_dir, verbose) for filename in filenames]
 
-    print("[INFO] OCR process completed.")
-    print("[INFO] Saving OCR results...")
+    print("OCR process completed.")
+    print("Saving OCR results...")
 
     utils.save_json(results_json, RESULTS_JSON_BOUNDING, output_dir)
 
@@ -205,7 +205,7 @@ def main(crop_dir: str, credentials: str, output_dir: str, encoding: str = 'utf8
     utils.save_json(json_no_bounding, RESULTS_JSON, output_dir)
 
     end_time = time.time()
-    print(f"[INFO] Total time taken: {end_time - start_time} seconds")
+    print(f"Total time taken: {end_time - start_time} seconds")
 
 if __name__ == '__main__':
     args = parse_arguments()

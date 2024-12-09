@@ -55,7 +55,19 @@ def calculate_cer(reference: list, hypothesis: list) -> float:
 # Function to load gold transcriptions from a CSV file
 def get_gold_transcriptions(filename: str, sep: str = ',') -> dict:
     """
-    Loads predictions from the groundtruth transcriptions as a CSV file.
+    Loads ground truth transcriptions from a CSV file into a dictionary.
+
+    The CSV file should contain two columns: the first column represents the unique key (e.g., file name or ID), and the
+    second column contains the transcription text. Any malformed lines or lines with incorrect column counts will be
+    skipped, with warnings printed to the console.
+
+    Args:
+        filename (str): Path to the CSV file containing the transcriptions.
+        sep (str, optional): Delimiter used in the CSV file. Defaults to ','.
+
+    Returns:
+        dict: A dictionary where keys are from the first column and values are the corresponding transcriptions from the
+        second column.
     """
     gold_transcriptions = {}
 
@@ -87,6 +99,15 @@ def get_gold_transcriptions(filename: str, sep: str = ',') -> dict:
 def load_json_predictions(filename: str) -> list:
     """
     Loads predictions from a JSON file.
+
+    The JSON file should contain a list of predictions, where each prediction is represented as a dictionary or other
+    data structure depending on the JSON schema.
+
+    Args:
+        filename (str): Path to the JSON file containing the predictions.
+
+    Returns:
+        list: A list of predictions loaded from the JSON file.
     """
     with open(filename, 'r', encoding='utf-8-sig') as f:
         predictions = json.load(f)
@@ -98,7 +119,16 @@ def load_json_predictions(filename: str) -> list:
 # Function to calculate WER and CER by comparing ground truth and predicted transcriptions
 def calculate_scores(gold_text: str, predicted_text: str) -> tuple:
     """
-    Calculates CER and WER by comparing the predicted and groundtruth transcriptions.
+    Calculates the Word Error Rate (WER) and Character Error Rate (CER) by comparing the ground truth and predicted transcriptions.
+
+    Args:
+        gold_text (str): The ground truth transcription.
+        predicted_text (str): The predicted transcription.
+
+    Returns:
+        tuple: A tuple containing:
+            - float: The Word Error Rate (WER), rounded to two decimal places.
+            - float: The Character Error Rate (CER), rounded to two decimal places.
     """
     gold_text = gold_text.lower()
     if gold_text.isspace() or len(gold_text) == 0:
@@ -121,8 +151,25 @@ def calculate_scores(gold_text: str, predicted_text: str) -> tuple:
 # Function to compare transcriptions from gold (CSV) and predicted (JSON)
 def compare_transcriptions(gold_transcriptions: dict, predicted_transcriptions: list, output_file: str) -> tuple:
     """
-    Compares the transcriptions between the ground truth (CSV) and predicted OCR outputs (JSON),
-    and calculates the Word Error Rate (WER) and Character Error Rate (CER) for the common IDs.
+    Compares transcriptions from ground truth (CSV) and predicted OCR outputs (JSON),
+    calculating Word Error Rate (WER) and Character Error Rate (CER) for common IDs.
+
+    This function normalizes the transcription keys from both sources and calculates
+    WER and CER only for IDs found in both the ground truth and predicted data. Results
+    are written to an output CSV file and the scores are returned as lists.
+
+    Args:
+        gold_transcriptions (dict): Dictionary of ground truth transcriptions, where keys are IDs
+                                    and values are the corresponding transcription strings.
+        predicted_transcriptions (list): List of predicted transcriptions, where each element is
+                                         a dictionary with keys "ID" (unique identifier) and "text"
+                                         (predicted transcription).
+        output_file (str): Path to the CSV file where results will be saved.
+
+    Returns:
+        tuple: A tuple containing:
+            - list of float: WER scores for the common IDs.
+            - list of float: CER scores for the common IDs.
     """
     all_wers = []
     all_cers = []
@@ -172,7 +219,18 @@ def compare_transcriptions(gold_transcriptions: dict, predicted_transcriptions: 
 # Function to create and save the plot
 def create_plot(data: list, score_name: str, file_name: str) -> None:
     """
-    Create enhanced violin plot for the CER and WER scores with summary statistics.
+    Creates and saves an enhanced violin plot for error scores with summary statistics.
+
+    This function generates a violin plot to visualize the distribution of scores (e.g., CER or WER),
+    with additional lines indicating the mean and median values. The plot is saved as an image file.
+
+    Args:
+        data (list): A list of numerical scores to be visualized.
+        score_name (str): The name of the score (e.g., "CER" or "WER") to be displayed on the plot.
+        file_name (str): The path where the plot image will be saved.
+
+    Returns:
+        None
     """
     plt.figure(figsize=(10, 6))
 
@@ -208,7 +266,25 @@ def create_plot(data: list, score_name: str, file_name: str) -> None:
 # Main evaluation function
 def evaluate_text_predictions(ground_truth_file: str, predictions_file: str, out_dir: str) -> tuple:
     """
-    Evaluates OCR predictions.
+    Evaluates OCR predictions against a ground truth dataset, calculating error rates and
+    generating visualization plots.
+
+    This function performs the following steps:
+    1. Loads the ground truth transcriptions from a CSV file and the predicted transcriptions from a JSON file.
+    2. Identifies common IDs between the datasets and compares the corresponding transcriptions.
+    3. Calculates Word Error Rate (WER) and Character Error Rate (CER) for the matched transcriptions.
+    4. Saves the comparison results to a CSV file.
+    5. Generates violin plots for the CER and WER distributions and saves them as image files.
+
+    Args:
+        ground_truth_file (str): Path to the CSV file containing ground truth transcriptions.
+        predictions_file (str): Path to the JSON file containing predicted transcriptions.
+        out_dir (str): Directory where the output files (CSV and plots) will be saved.
+
+    Returns:
+        tuple: A tuple containing:
+            - list of float: Calculated WER scores for the common IDs.
+            - list of float: Calculated CER scores for the common IDs.
     """
     ground_truth = get_gold_transcriptions(ground_truth_file)
     generated_transcriptions = load_json_predictions(predictions_file)

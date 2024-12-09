@@ -48,7 +48,6 @@ def parse_arguments() -> argparse.Namespace:
 
 
 if __name__ == '__main__': 
-    # Parse command-line arguments
     start_time = time.time()
     args = parse_arguments()
     out_dir = args.out_dir

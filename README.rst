@@ -7,7 +7,7 @@ Collection Mining - Entomological Label Information Extraction
 
 Introduction
 ------------
-This package is a comprehensive solution that seamlessly integrates a range of AI models and functional components, meticulously designed to facilitate the detection, classification, rotation, OCR, and clustering of entomology specimen labels. 
+This package integrates a range of AI models and functional components, meticulously designed to facilitate the detection, classification, rotation, OCR, and clustering of entomology specimen labels. 
 It serves as the foundational framework for the initial steps of information extraction, working in conjunction with the python-mfnb clustering package, which handles clustering in subsequent stages.
 
 
@@ -40,7 +40,7 @@ Installation
 
    ``pip install .``
 
-5. If it is intended to use tesseract, it needs to be installed. This can be done via a package manager:
+5. If it is intended to use Tesseract, it needs to be installed. This can be done via a package manager:
    
    on ubuntu/debian:
 
@@ -57,9 +57,7 @@ The modules are best to be performed on **JPEG images** of labels from entomolog
    
    - `AntWeb`_
    - `Bees&Bytes`_
-   - LEP_PHIL - pictures of specimens from the Philippines (by Théo Leger)
    - `Atlas of Living Australia`_
-
 
 In terms of data acquisition, the following **standards** are recommended to optimize the outputs:
 
@@ -77,7 +75,7 @@ In terms of data acquisition, the following **standards** are recommended to opt
 
 Setting up Google Cloud Vision API and getting credentials
 ----------------------------------------------------------
-- In order to use the google API you need to create a Google account and set it up for Vision.
+- In order to use the Google Cloud Vision API you need to create a Google account and set it up for Vision.
 - How to setup your Google Cloud Vision is explained `on the website`_.
 - You need to retrieve your credentials json (everything is explained in the provided link).
 - The credentials json file should then be provided as an input in the `vision.py` script.
@@ -97,7 +95,7 @@ To install Pytesseract with Homebrew, first install `it`_ and follow the `steps`
 
 Installing zbar for MacOS and Linux
 -----------------------------------
-To use the more powerful qr-code reading function of zbar additional dependencies
+To use the more powerful QR-Code reading function of zbar additional dependencies
 have to be installed (only for Mac OS and Linux. On Windows they come with the 
 Python DLLs) These can be installed via the command line with the following
 commands:
@@ -116,7 +114,4 @@ Contacts
 
 Margot Belot margot.belot@mfn.berlin
 
-Olha Svezhentseva Olha.Svezhentseva@mfn.berlin
-
 Leonardo Preuss preuss.leonardo@mfn.berlin
-
