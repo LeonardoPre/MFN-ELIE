@@ -14,7 +14,7 @@ setup(
     name='Entomological Label Information Extraction',
     version='1.1',
     description='Package for specimen label information extraction and processing',
-    packages=find_packages(),  # Automatically find packages in your project
+    packages=find_packages(),  # Automatically find packages in the project
     classifiers=[
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.9",
