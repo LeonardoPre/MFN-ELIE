@@ -49,23 +49,35 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
+def validate_directories(input_dir: str, output_dir: str) -> None:
+    """
+    Validate that the specified directories exist.
+    If either directory does not exist, print an error message and exit the program.
+    
+    Args:
+        input_dir (str): Path to the input directory.
+        output_dir (str): Path to the output directory.
+    """
+    for directory, name in [(input_dir, "Input"), (output_dir, "Output")]:
+        if not os.path.exists(directory):
+            print(f"Error: {name} directory '{directory}' not found.")
+            sys.exit(1)
 
-if __name__ == "__main__":
+def main():
+    """
+    Main execution function.
+    Parses command-line arguments, validates directories, processes images,
+    and prints the execution duration.
+    """
     start_time = time.time()
     args = parse_arguments()
-    input_image_dir = args.input_image_dir
-    output_image_dir = args.output_image_dir
+    
+    validate_directories(args.input_image_dir, args.output_image_dir)
+    
+    find_empty_labels(args.input_image_dir, args.output_image_dir)
+    print(f"\nEmpty and non-empty labels moved to respective folders in {args.output_image_dir}")
+    
+    print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
 
-    if not os.path.exists(input_image_dir):
-        print(f"Error: Input directory '{input_image_dir}' not found.")
-        sys.exit(1)
-    elif not os.path.exists(output_image_dir):
-        print(f"Error: Output directory '{output_image_dir}' not found.")
-        sys.exit(1)
-    else:
-        find_empty_labels(input_image_dir, output_image_dir)
-        print(f"\nEmpty and non-empty labels moved to respective folders in {output_image_dir}")
-
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
+if __name__ == "__main__":
+    main()
