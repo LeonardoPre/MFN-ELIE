@@ -12,72 +12,85 @@ warnings.filterwarnings("ignore", category=UserWarning, module="absl")
 IMAGE_SIZE = (224, 224)
 NUM_CLASSES = 4
 
-
-def rotate_image(img_path: str, angle: int, output_dir: str) -> bool:
+def load_image(image_path: str) -> np.ndarray:
     """
-    Rotate an image based on a given angle and save the rotated image.
+    Load an image from a file path.
 
     Args:
-        img_path (str): Path to the input image file.
-        angle (int): Angle of rotation in multiples of 90 degrees.
-        output_dir (str): Directory where the rotated image will be saved.
+        image_path (str): Path to the image file.
 
     Returns:
-        bool: True if the image is rotated, False if it's skipped.
+        np.ndarray: Loaded image.
+    """
+    image = cv2.imread(image_path)
+    if image is None:
+        raise ValueError(f"Error: Unable to read image '{image_path}'")
+    return image
+
+def rotate_image(image: np.ndarray, angle: int) -> np.ndarray:
+    """
+    Rotate an image based on a given angle.
+
+    Args:
+        image (np.ndarray): Input image.
+        angle (int): Angle of rotation in multiples of 90 degrees.
+
+    Returns:
+        np.ndarray: Rotated image.
+    """
+    height, width = image.shape[:2]
+    target_angle = (4 - angle) % NUM_CLASSES
+    rotation_matrix = cv2.getRotationMatrix2D((width / 2, height / 2), target_angle * 90, 1)
+    cos_theta = np.abs(rotation_matrix[0, 0])
+    sin_theta = np.abs(rotation_matrix[0, 1])
+    new_width = int(height * sin_theta + width * cos_theta)
+    new_height = int(height * cos_theta + width * sin_theta)
+    rotation_matrix[0, 2] += (new_width - width) / 2
+    rotation_matrix[1, 2] += (new_height - height) / 2
+    return cv2.warpAffine(image, rotation_matrix, (new_width, new_height))
+
+def save_image(image: np.ndarray, output_path: str) -> bool:
+    """
+    Save an image to a file path.
+
+    Args:
+        image (np.ndarray): Image to save.
+        output_path (str): Path to save the image.
+
+    Returns:
+        bool: True if the image is saved, False otherwise.
+    """
+    return cv2.imwrite(output_path, image)
+
+def rotate_single_image(image_path: str, angle: int, output_dir: str) -> bool:
+    """
+    Rotate a single image based on a given angle and save the rotated image.
+
+    Args:
+        image_path (str): Path to the input image file.
+        angle (int): Angle of rotation in multiples of 90 degrees.
+        output_dir (str): Directory to save the rotated image.
+
+    Returns:
+        bool: True if the image is rotated, False otherwise.
     """
     try:
-        # Read the image
-        img = cv2.imread(img_path)
-        if img is None:
-            print(f"Error: Unable to read image '{img_path}'.")
-            return False
-
-        # Check if the angle is not 0
+        image = load_image(image_path)
         if angle == 0:
-            print(f"Skipping image '{img_path}' as it does not need rotation.")
-            success = cv2.imwrite(os.path.join(output_dir, os.path.basename(img_path)), img)
-            if not success:
-                print(f"Error: Failed to write skipped image '{img_path}' to file.")
+            print(f"Skipping image '{image_path}' as it does not need rotation.")
+            return save_image(image, os.path.join(output_dir, os.path.basename(image_path)))
+        rotated_image = rotate_image(image, angle)
+        output_path = os.path.join(output_dir, os.path.basename(image_path))
+        if save_image(rotated_image, output_path):
+            print(f"Successfully rotated image '{image_path}' by {angle * 90} degrees to reach 0 degree.")
+            return True
+        else:
+            print(f"Error: Failed to write rotated image '{image_path}' to file.")
             return False
-
-        # Get image dimensions
-        height, width = img.shape[:2]
-
-        # Calculate the target angle to rotate the image
-        target_angle = (4 - angle) % NUM_CLASSES  # Calculate the required rotation to reach 0 degree
-
-        # Rotate the image around its center
-        rotation_matrix = cv2.getRotationMatrix2D((width / 2, height / 2), target_angle * 90, 1)
-
-        # Compute the new dimensions of the rotated image
-        cos_theta = np.abs(rotation_matrix[0, 0])
-        sin_theta = np.abs(rotation_matrix[0, 1])
-        new_width = int(height * sin_theta + width * cos_theta)
-        new_height = int(height * cos_theta + width * sin_theta)
-
-        # Adjust the rotation matrix to take into account the translation
-        rotation_matrix[0, 2] += (new_width - width) / 2
-        rotation_matrix[1, 2] += (new_height - height) / 2
-
-        # Perform the rotation with an enlarged canvas
-        rotated_img = cv2.warpAffine(img, rotation_matrix, (new_width, new_height))
-
-        # Construct the output file path
-        output_path = os.path.join(output_dir, os.path.basename(img_path))
-
-        # Write the rotated image back to the file
-        success = cv2.imwrite(output_path, rotated_img)
-        if not success:
-            print(f"Error: Failed to write rotated image '{img_path}' to file.")
-            return False
-
-        print(f"Successfully rotated image '{img_path}' by {target_angle * 90} degrees to reach 0 degree.")
-        return True
     except Exception as e:
-        print(f"Error: An exception occurred while processing image '{img_path}': {e}")
+        print(f"Error: An exception occurred while processing image '{image_path}': {e}")
         return False
-
-
+    
 def predict_angles(input_image_dir: str, output_image_dir: str) -> None:
     """
     Load a trained model, predict angles for input images, and rotate images accordingly.
@@ -89,49 +102,86 @@ def predict_angles(input_image_dir: str, output_image_dir: str) -> None:
     Returns:
         None
     """
-    skipped_count = 0
-    rotated_count = 0
-
-    # Load images and labels
-    loaded_images = []
-    for img_path in glob(os.path.join(input_image_dir, '*')):
-        if img_path.lower().endswith(('.jpg', '.jpeg', '.tiff', '.tif')):
-            img = cv2.imread(img_path, cv2.IMREAD_UNCHANGED)
-            img = cv2.resize(img, IMAGE_SIZE)
-            loaded_images.append(img)
-
-    # Load the trained model
     model_path = '../../models/rotation_model.h5'
     if not os.path.exists(model_path):
         print(f"Error: Model file '{model_path}' not found.")
         return
 
-    # Load the model
     model = load_model(model_path)
+    model.compile(optimizer=tf.keras.optimizers.legacy.Adam(learning_rate=0.0001), 
+                  loss='categorical_crossentropy', metrics=['accuracy'])
 
-    # Compile the model
-    optimizer = tf.keras.optimizers.legacy.Adam(learning_rate=0.0001)
-    model.compile(optimizer=optimizer, loss='categorical_crossentropy', metrics=['accuracy'])
+    image_paths = get_image_paths(input_image_dir)
+    images = load_images(image_paths)
+    predicted_angles = predict_angles(model, images)
 
-    #images = np.array(loaded_images)
-    images = np.array(loaded_images, dtype=np.float32) / 255.0
-    images = images.reshape((-1, IMAGE_SIZE[0], IMAGE_SIZE[1], 3))
+    rotate_images(image_paths, predicted_angles, output_image_dir)
 
-    # Predict using the model
+def get_image_paths(input_image_dir: str) -> list:
+    """
+    Get a list of image paths in the input directory.
+
+    Args:
+        input_image_dir (str): Directory containing input images.
+
+    Returns:
+        list: List of image paths.
+    """
+    return [
+        os.path.join(input_image_dir, filename)
+        for filename in os.listdir(input_image_dir)
+        if filename.lower().endswith(('.jpg', '.jpeg', '.tiff', '.tif'))
+    ]
+
+def load_images(image_paths: list) -> np.ndarray:
+    """
+    Load images from a list of image paths.
+
+    Args:
+        image_paths (list): List of image paths.
+
+    Returns:
+        np.ndarray: Loaded images.
+    """
+    images = []
+    for image_path in image_paths:
+        image = load_image(image_path)
+        image = cv2.resize(image, IMAGE_SIZE)
+        images.append(image)
+    return np.array(images, dtype=np.float32) / 255.0
+
+def predict_angles(model: tf.keras.Model, images: np.ndarray) -> list:
+    """
+    Predict angles for a list of images using a trained model.
+
+    Args:
+        model (tf.keras.Model): Trained model.
+        images (np.ndarray): List of images.
+
+    Returns:
+        list: List of predicted angles.
+    """
     predictions = model.predict(images)
-    predicted_labels = np.argmax(predictions, axis=1)
+    return np.argmax(predictions, axis=1)
 
-    # List all image files in the data directory
-    filenames = [os.path.join(input_image_dir, filename) for filename in os.listdir(input_image_dir) if filename.lower().endswith(('.jpg', '.jpeg', '.tiff', '.tif'))]
+def rotate_images(image_paths: list, predicted_angles: list, output_image_dir: str) -> None:
+    """
+    Rotate images based on their predicted angles and save them to the output directory.
 
-    # Apply rotation to images based on their predicted angles
-    for img_path, predicted_angle in zip(filenames, predicted_labels):
-        # Save rotated image to the output directory
-        if rotate_image(img_path, predicted_angle, output_image_dir):
-            rotated_count += 1
+    Args:
+        image_paths (list): List of image paths.
+        predicted_angles (list): List of predicted angles.
+        output_image_dir (str): Directory to save rotated images.
+
+    Returns:
+        None
+    """
+    num_rotated = 0
+    num_skipped = 0
+    for image_path, predicted_angle in zip(image_paths, predicted_angles):
+        if rotate_single_image(image_path, predicted_angle, output_image_dir):
+            num_rotated += 1
         else:
-            skipped_count += 1
-
-    print(f"Total images rotated: {rotated_count}")
-    print(f"Total images skipped: {skipped_count}")
-
+            num_skipped += 1
+    print(f"Total images rotated: {num_rotated}")
+    print(f"Total images skipped: {num_skipped}")
