@@ -8,15 +8,13 @@ import pandas as pd
 import plotly.io as pio
 import time
 
-
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
 
 # Import the necessary module from the 'label_evaluation' module package
 from label_evaluation import iou_scores
 
-
-#Setting filenames as Constants
+# Constants
 FILENAME_CSV = "iou_scores.csv"
 FILENAME_BOXPLOT = "iou_box.png"
 FILENAME_BARCHART = "class_pred.png"
@@ -71,45 +69,49 @@ def parse_arguments() -> argparse.Namespace:
     
     return parser.parse_args()
 
-
-if __name__ == "__main__":
+def main():
+    """
+    Main function to evaluate IOU scores and generate visualizations.
+    """
     start_time = time.time()
     args = parse_arguments()
-    gt = args.ground_truth_coord
-    pred = args.predicted_coord
     result_dir = args.results
     
-    # Ensure the provided paths exist
-    for file_path in [gt, pred]:
-        if not os.path.exists(file_path):
+    # Ensure provided file paths exist
+    for file_path in [args.ground_truth_coord, args.predicted_coord]:
+        if not os.path.isfile(file_path):
             print(f"Error: File not found: {file_path}")
-            exit(1)
-
-    # Read dataframes from CSV files
+            return
+    
+    # Read data from CSV files
     try:
         df_gt = pd.read_csv(args.ground_truth_coord)
         df_pred = pd.read_csv(args.predicted_coord)
     except pd.errors.ParserError as e:
         print(f"Error parsing CSV file: {e}")
-        exit(1)
-
-    # Calculate IOU scores and save results
+        return
+    except Exception as e:
+        print(f"Unexpected error reading CSV files: {e}")
+        return
+    
+    # Compute IOU scores and save results
     try:
         df_concat = iou_scores.concat_frames(df_gt, df_pred)
+        os.makedirs(result_dir, exist_ok=True)
         csv_filepath = os.path.join(result_dir, FILENAME_CSV)
         df_concat.to_csv(csv_filepath, index=False)
-        print(f"The csv has been successfully saved in {csv_filepath}")
-
+        print(f"IoU scores CSV saved at: {csv_filepath}")
+        
         # Create box plot and save
         fig = iou_scores.box_plot_iou(df_concat, accuracy_txt_path=os.path.join(result_dir, 'accuracy_percentage.txt'))
         boxplot_filepath = os.path.join(result_dir, FILENAME_BOXPLOT)
         pio.write_image(fig, boxplot_filepath, format="png", width=1800, height=1200, scale=1)
-        print(f"The boxplot has been successfully saved in {boxplot_filepath}")
-
-        end_time = time.time()
-        elapsed_time = end_time - start_time
-        print(f"Execution time: {elapsed_time:.2f} seconds")
-
+        print(f"Box plot saved at: {boxplot_filepath}")
+        
+        print(f"Finished in {round(time.time() - start_time, 2)} seconds")
     except Exception as e:
-        print(f"An error occurred: {e}")
+        print(f"An error occurred during processing: {e}")
+        return
 
+if __name__ == "__main__":
+    main()
