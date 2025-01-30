@@ -7,6 +7,7 @@ import cv2
 from typing import Optional
 import numpy as np
 
+# Constants
 PATTERN = r"/u/|http|u/|coll|mfn|/u|URI"
 
 
@@ -47,7 +48,7 @@ def generate_filename(original_path: str, appendix: str,
     Returns:
         str: new file or directory name
     """    
-    #Remove extension if it has one
+    # Remove extension if it has one
     new_filename, _ = os.path.splitext(os.path.basename(original_path))
     
     appendix = appendix.strip("_")
@@ -96,11 +97,10 @@ def check_text(transcript: str) -> str:
     Returns:
         str: Boolean
     """
-    #search for NURI patterns in "text"
+    # Search for NURI patterns in "text"
     pattern = re.compile(PATTERN)
     match = pattern.search(transcript)
     return True if match else False
-
 
 def replace_nuri(transcript: dict[str, str]) -> dict[str, str]:
     """
@@ -134,7 +134,6 @@ def replace_nuri(transcript: dict[str, str]) -> dict[str, str]:
 
     return transcript
 
-
 def load_dataframe(filepath_csv: str) -> pd.DataFrame:
     """
     Loads the csv file using Pandas.
@@ -149,7 +148,6 @@ def load_dataframe(filepath_csv: str) -> pd.DataFrame:
     dataframe = pd.read_csv(filepath_csv)
     return dataframe
 
-
 def load_jpg(filepath: str) -> np.ndarray:
     """
     Loads the jpg files using the opencv module.
@@ -162,7 +160,6 @@ def load_jpg(filepath: str) -> np.ndarray:
     """
     jpg = cv2.imread(filepath)
     return jpg
-
 
 def load_json(file: str) -> json:
     """
@@ -177,7 +174,6 @@ def load_json(file: str) -> json:
     with open(file, 'r') as f:
         data = json.load(f)
     return data
-
 
 def read_vocabulary(file: str) -> dict:
     """
