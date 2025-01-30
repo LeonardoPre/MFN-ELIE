@@ -19,7 +19,7 @@ from label_processing import utils
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
 
-#Configurations
+# Constants
 CONFIG = r'--psm 6 --oem 3' #configuration for OCR
 LANGUAGES = 'eng+deu+fra+ita+spa+por' #specifying languages used for OCR
 MIN_SKEW_ANGLE = -10
@@ -96,7 +96,6 @@ class ImageProcessor():
     @path.setter
     def path(self, path: str) -> None:
         self._path = path
-    
 
     def copy_this(self) -> ImageProcessor:
         """
@@ -107,7 +106,6 @@ class ImageProcessor():
         """
         return copy.copy(self)
     
-
     @staticmethod
     def read_image(path: str|Path) -> ImageProcessor:
         """
@@ -121,7 +119,6 @@ class ImageProcessor():
         """ 
         return ImageProcessor(cv2.imread(str(path)), path)
         
-    
     def get_grayscale(self) -> ImageProcessor:
         """
         Convert the image to grayscale.
@@ -133,7 +130,6 @@ class ImageProcessor():
         image_instance = self.copy_this()
         image_instance.image = image
         return image_instance
-
     
     def blur(self, ksize: tuple[int, int] = (5,5)) -> ImageProcessor:
         """
@@ -150,7 +146,6 @@ class ImageProcessor():
         image_instance.image = image
         return image_instance
 
-
     def remove_noise(self) -> ImageProcessor:
         """
         Remove noise from the image using median blur.
@@ -163,7 +158,6 @@ class ImageProcessor():
         image_instance.image = image
         return image_instance
     
-
     def thresholding(self, thresh_mode: Enum) -> ImageProcessor:
         """
         Perform thresholding on the image.
@@ -197,7 +191,6 @@ class ImageProcessor():
         image_instance.image = image
         return image_instance
 
-
     def dilate(self) -> ImageProcessor:
         """
         Dilate the image using a 5x5 kernel.
@@ -210,7 +203,6 @@ class ImageProcessor():
         image_instance = self.copy_this()
         image_instance.image = image
         return image_instance
-
 
     def erode(self) -> ImageProcessor:
         """
@@ -225,7 +217,6 @@ class ImageProcessor():
         image_instance.image = image
         return image_instance
     
-
     @staticmethod
     def _rotate(
         image: np.ndarray, angle: float | np.float, background: Union[int, Tuple[int, int, int]]
@@ -256,7 +247,6 @@ class ImageProcessor():
                                                int(round(width))),
                               borderValue=background)
 
-
     def get_skew_angle(self) -> Optional[np.float64]: #returns either float or None
         """
         Calculate and return the skew angle of the image.
@@ -269,7 +259,6 @@ class ImageProcessor():
         angle = determine_skew(grayscale, max_angle = MAX_SKEW_ANGLE,
                                min_angle=MIN_SKEW_ANGLE)
         return angle
-
 
     def deskew(self, angle: Optional[np.float64]) -> ImageProcessor:
         """
@@ -291,7 +280,6 @@ class ImageProcessor():
         image_instance = self.copy_this()
         image_instance.image = image
         return image_instance
-
 
     def preprocessing(self, thresh_mode: Threshmode) -> ImageProcessor:
         """
@@ -340,7 +328,6 @@ class ImageProcessor():
             print(f"An error occurred while detecting and decoding QR code: {e}")
             return None
     
-    
     def save_image(self, dir_path: str | Path, appendix: Optional[str] = None) -> None:
         """
         Save the image to a specified directory with an optional appendix.
@@ -359,7 +346,6 @@ class ImageProcessor():
         except Exception as e:
             print(f"An error occurred while saving the image: {e}")
     
-
 class Threshmode(Enum):
     """
     Different possibilities for thresholding.
@@ -382,7 +368,7 @@ class Threshmode(Enum):
     
     
 #---------------------OCR Tesseract---------------------#
-
+        
 
 class Tesseract:
     def __init__(self, languages=LANGUAGES, config=CONFIG, image: Optional[ImageProcessor] = None):

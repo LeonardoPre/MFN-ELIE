@@ -3,23 +3,19 @@ import json
 from nltk import word_tokenize
 import pandas as pd
 import string
-
+from typing import Dict
 
 def contains_only_letters(token: str) -> bool:
     """
-    The function checks if a token consists only of letters
+    Checks if a token consists only of letters.
 
     Args:
-        token (str): token from work_tokenize
+        token (str): Token from word_tokenize.
 
     Returns:
-        bool: True if token contains only letters
+        bool: True if token contains only letters, False otherwise.
     """
-    for letter in token:
-        if not letter.isalpha():
-            return False
-    return True
-
+    return token.isalpha()
 
 def is_punctuation(token: str) -> bool:
     """
@@ -31,36 +27,31 @@ def is_punctuation(token: str) -> bool:
     Returns:
         bool: True if the token is a punctuation mark, False otherwise.
     """
-    if token in string.punctuation:
-        return True
-    return False
-
+    return token in string.punctuation
 
 def extract_vocabulary(ocr_output: str) -> None:
     """
-    The function extracts unique words from the transcripts.
-    These words must solely contain letters and be at least 3 characters long.
+    Extract unique words from the transcripts that consist only of letters and are at least 3 characters long.
+    Saves the extracted vocabulary to a CSV file.
     
     Args:
-        ocr_output (str): ocr output
+        ocr_output (str): Path to the OCR output file.
     """
-    
-    vocabulary = {}
-    with open(ocr_output, 'r') as f:
-        labels = json.load(f)
+    try:
+        vocabulary: Dict[str, int] = {}
+        
+        with open(ocr_output, 'r') as f:
+            labels = json.load(f)
+            
         for label in labels:
-            tokens = word_tokenize(label["text"])
+            tokens = word_tokenize(label.get("text", ""))
             for token in tokens:
                 token = token.lower()
-                if is_punctuation(token):
-                    pass
-                elif len(token) >= 3:
-                    if contains_only_letters(token):
-                        if token in vocabulary:
-                            vocabulary[token] += 1
-                        else:
-                            vocabulary[token] = 1
-    # df = pd.DataFrame.from_dict(vocabulary, orient='index')
-    df = pd.DataFrame(vocabulary.items(), columns=['Type', 'Count'])
-    new_df = df.sort_values(by=['Count'], ascending=False)
-    new_df.to_csv("vocabulary.csv", index=False)
+                if not is_punctuation(token) and len(token) >= 3 and contains_only_letters(token):
+                    vocabulary[token] = vocabulary.get(token, 0) + 1
+                    
+        df = pd.DataFrame(vocabulary.items(), columns=['Type', 'Count']).sort_values(by=['Count'], ascending=False)
+        df.to_csv("vocabulary.csv", index=False)
+        print("Vocabulary saved successfully to vocabulary.csv")
+    except Exception as e:
+        print(f"Error extracting vocabulary: {e}")

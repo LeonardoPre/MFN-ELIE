@@ -54,42 +54,53 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
-
-def main(ocr_output: str, outdir: str) -> None:
+def process_ocr_output(ocr_output: str, outdir: str) -> None:
     """
-    Process OCR output and perform various tasks like identifying Nuri labels, empty labels, and correcting plausible labels.
+    Process OCR output to identify Nuri labels, empty labels, and correct plausible labels.
 
     Args:
-        ocr_output (str): The path to the OCR output JSON file.
-        outdir (str): The directory where the output files will be saved.
+        ocr_output (str): Path to the OCR output JSON file.
+        outdir (str): Directory to save processed files.
     """
     start_time = time.time()
-    nuri_labels = {}
-    empty_labels = {}
-    plausible_labels = []
-    clean_labels = []
-    with open(ocr_output, 'r') as f:
-        labels = json.load(f)
-        for label in labels:
-            if is_nuri(label["text"]):
-                nuri_labels[label["ID"]] = label["text"]
-            elif is_empty(label["text"]):
-                empty_labels[label["ID"]] = ""
-            elif is_plausible_prediction(label["text"]):
-                plausible_label = {"ID": label["ID"], "text":label["text"]}
-                plausible_labels.append(plausible_label)
-                clean_transcript = correct_transcript(label["text"])
-                clean_label = {"ID": label["ID"], "text": clean_transcript}
-                clean_labels.append(clean_label)
+    nuri_labels, empty_labels, plausible_labels, clean_labels = {}, {}, [], []
+    
+    try:
+        with open(ocr_output, 'r', encoding='utf-8') as f:
+            labels = json.load(f)
+    except FileNotFoundError:
+        print(f"Error: File {ocr_output} not found.")
+        return
+    except json.JSONDecodeError:
+        print(f"Error: Failed to decode JSON from {ocr_output}.")
+        return
+    
+    for label in labels:
+        label_id = label.get("ID", "Unknown")
+        text = label.get("text", "")
+        
+        if is_nuri(text):
+            nuri_labels[label_id] = text
+        elif is_empty(text):
+            empty_labels[label_id] = ""
+        elif is_plausible_prediction(text):
+            plausible_labels.append({"ID": label_id, "text": text})
+            clean_labels.append({"ID": label_id, "text": correct_transcript(text)})
+    
+    os.makedirs(outdir, exist_ok=True)
     save_transcripts(nuri_labels, os.path.join(outdir, "nuris.csv"))
     save_transcripts(empty_labels, os.path.join(outdir, "empty_transcripts.csv"))
     utils.save_json(plausible_labels, "plausible_transcripts.json", outdir)
     utils.save_json(clean_labels, "corrected_transcripts.json", outdir)
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
-    return 0
+    
+    print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
+
+def main():
+    """
+    Main function to parse arguments and execute OCR processing.
+    """
+    args = parse_arguments()
+    process_ocr_output(args.json, args.outdir)
 
 if __name__ == "__main__":
-    args = parse_arguments()
-    exit(main(args.json, args.outdir))
+    main()

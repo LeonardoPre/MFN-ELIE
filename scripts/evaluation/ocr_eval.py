@@ -62,21 +62,30 @@ def parse_arguments() -> argparse.Namespace:
     
     return parser.parse_args()
 
-
-if __name__ == "__main__":
+def main():
+    """
+    Main function to evaluate OCR predictions and save results.
+    """
     start_time = time.time()
     args = parse_arguments()
-    gt = args.ground_truth
-    pred = args.predicted_ocr
-    folder = args.results
+    
+    # Ensure provided file paths exist
+    for file_path in [args.ground_truth, args.predicted_ocr]:
+        if not os.path.isfile(file_path):
+            print(f"Error: File not found - {file_path}")
+            return
+    
+    out_dir = os.path.realpath(args.results)
+    os.makedirs(out_dir, exist_ok=True)
+    
+    try:
+        label_evaluation.evaluate_text.evaluate_text_predictions(args.ground_truth, args.predicted_ocr, out_dir)
+        print(f"OCR accuracy results successfully saved in {out_dir}")
+    except Exception as e:
+        print(f"Error during evaluation: {e}")
+        return
+    
+    print(f"Finished in {round(time.time() - start_time, 2)} seconds")
 
-
-    out_dir = os.path.realpath(folder)
-    print(f"\nThe OCR accuracy results have been successfully saved in {out_dir}")
-    label_evaluation.evaluate_text.evaluate_text_predictions(gt, pred, folder)
-
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
-
-
+if __name__ == "__main__":
+    main()

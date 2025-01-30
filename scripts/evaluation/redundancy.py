@@ -13,7 +13,8 @@ import time
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
 
-FILENAME_TXT = "percentage_red.txt"
+# Constant
+FILENAME_TXT = "percentage_redundancy.txt"
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -56,26 +57,47 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
-
-if __name__ == "__main__":
+def main():
+    """
+    Main function to evaluate redundancy in a dataset and save results.
+    """
     start_time = time.time()
     args = parse_arguments()
-    dataset_dir = args.dataset_dir
-    result_dir = args.output
     
-    with open(dataset_dir, 'r') as file:
-        json_data = json.load(file)
+    # Ensure dataset file exists
+    if not os.path.isfile(args.dataset_dir):
+        print(f"Error: Dataset file not found - {args.dataset_dir}")
+        return
+    
+    try:
+        with open(args.dataset_dir, 'r', encoding='utf-8') as file:
+            json_data = json.load(file)
+    except json.JSONDecodeError:
+        print(f"Error: Failed to parse JSON file {args.dataset_dir}")
+        return
+    except Exception as e:
+        print(f"Unexpected error reading dataset: {e}")
+        return
+    
+    try:
+        result = label_evaluation.redundancy.per_redundancy(json_data)
+    except Exception as e:
+        print(f"Error during redundancy evaluation: {e}")
+        return
+    
+    out_dir = os.path.realpath(args.output)
+    os.makedirs(out_dir, exist_ok=True)
+    
+    try:
+        filepath = os.path.join(out_dir, FILENAME_TXT)
+        with open(filepath, "w", encoding='utf-8') as text_file:
+            text_file.write(f"{result}%")
+        print(f"Redundancy result successfully saved at {filepath}")
+    except Exception as e:
+        print(f"Error writing results to file: {e}")
+        return
+    
+    print(f"Finished in {round(time.time() - start_time, 2)} seconds")
 
-    result = label_evaluation.redundancy.per_redundancy(json_data)
-    out_dir = os.path.realpath(result_dir)
-
-    #Write result in text file
-    with open(os.path.join(out_dir,FILENAME_TXT), "w") as text_file:
-        text_file.write(('%s%%' % result))
-        
-    filepath = os.path.join(out_dir, FILENAME_TXT)
-    print(f"The txt has been successfully saved in {filepath}")
-
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
+if __name__ == "__main__":
+    main()
