@@ -58,15 +58,15 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
-def get_model_path(model_int) -> str:
+def get_model_path(model_int: int) -> str:
     """
-    Get the path to the selected model based on the model integer.
-
+    Retrieve the path to the selected model based on the model number.
+    
     Args:
-        model_int (int): Integer for model selection.
-
+        model_int (int): The selected model number.
+    
     Returns:
-        str: Path to the selected model file.
+        str: Absolute path to the selected model file.
     """
     script_dir = os.path.dirname(__file__)
     model_paths = {
@@ -74,51 +74,63 @@ def get_model_path(model_int) -> str:
         2: "../../models/label_classifier_hp",
         3: "../../models/label_classifier_multi_single"
     }
-    return os.path.abspath(os.path.join(script_dir, model_paths.get(model_int)))
+    return os.path.abspath(os.path.join(script_dir, model_paths.get(model_int, "")))
 
-
-def get_class_names(model_int) -> list:
+def get_class_names(model_int: int) -> list:
     """
-    Get the class names based on the model integer.
-
+    Retrieve class names based on the model number.
+    
     Args:
-        model_int (int): Integer for class selection.
-
+        model_int (int): The selected model number.
+    
     Returns:
-        list: List with the selected classes.
+        list: List of class names for the selected model.
     """
     class_names = {
         1: ["not_nuri", "nuri"],
         2: ["handwritten", "printed"],
         3: ["multi", "single"]
     }
-    return class_names.get(model_int)
-
+    return class_names.get(model_int, [])
 
 def main():
     """
-    Main function to execute the script.
+    Main function to execute the script. Parses arguments, loads the model, performs classification,
+    and saves the results.
     """
     start_time = time.time()
     args = parse_arguments()
     
+    if not os.path.exists(args.jpg_dir):
+        print(f"Error: The input directory '{args.jpg_dir}' does not exist.")
+        return
+    if not os.path.exists(args.out_dir):
+        print(f"Error: The output directory '{args.out_dir}' does not exist. Creating it now.")
+        os.makedirs(args.out_dir)
+    
     model_path = get_model_path(args.model)
     class_names = get_class_names(args.model)
-    jpeg_dir = args.jpg_dir
-    out_dir = args.out_dir
-
-    # Call the Model
-    model = label_processing.tensorflow_classifier.get_model(model_path)
-
-    # Model Predictions and save CSV
-    df = label_processing.tensorflow_classifier.class_prediction(model, class_names, jpeg_dir, out_dir=out_dir)
-
-    # Save classified pictures
-    label_processing.tensorflow_classifier.filter_pictures(jpeg_dir, df, out_dir=out_dir)
-
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
+    
+    if not class_names or not model_path or not os.path.exists(model_path):
+        print("Error: Invalid model selection or model file not found.")
+        return
+    
+    try:
+        # Load model
+        model = label_processing.tensorflow_classifier.get_model(model_path)
+    except Exception as e:
+        print(f"Error loading model: {e}")
+        return
+    
+    try:
+        # Perform classification and save results
+        df = label_processing.tensorflow_classifier.class_prediction(model, class_names, args.jpg_dir, out_dir=args.out_dir)
+        label_processing.tensorflow_classifier.filter_pictures(args.jpg_dir, df, out_dir=args.out_dir)
+    except Exception as e:
+        print(f"Error during classification: {e}")
+        return
+    
+    print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
 
 if __name__ == '__main__':
     main()

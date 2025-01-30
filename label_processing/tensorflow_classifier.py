@@ -11,8 +11,6 @@ import warnings
 # Import the necessary module from the 'label_processing' module package
 from label_processing import utils
 
-IMGWIDTH = 180
-IMGHEIGHT = 180
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
 
@@ -34,18 +32,6 @@ def get_model(path_to_model: str) -> tf.keras.Sequential:
     model = tf.keras.models.load_model(path_to_model)
     return model
 
-def single_prediction(img_path: str, model: tf.keras.Sequential, class_names: list) -> dict:
-    image = tf.keras.utils.load_img(img_path, target_size=(IMGHEIGHT, IMGWIDTH))
-    img_array = tf.keras.utils.img_to_array(image)
-    img_array = tf.expand_dims(img_array, 0) # Create a batch
-    predictions = model.predict(img_array)
-    score = tf.nn.softmax(predictions[0])
-    entry = {}
-    entry['filename'] = os.path.basename(img_path) # Get the filename without the directory
-    entry['class'] = class_names[np.argmax(score)]
-    entry['score'] = 100 * np.max(score)
-    return entry
-
 def class_prediction(model: tf.keras.Sequential, class_names: list, jpg_dir: str, out_dir=None) -> pd.DataFrame:
     """
     Create a dataframe with predicted classes for each picture.
@@ -62,15 +48,22 @@ def class_prediction(model: tf.keras.Sequential, class_names: list, jpg_dir: str
     utils.check_dir(jpg_dir)
     print("\nPredicting classes")
     all_predictions = []
-    
+    img_width = 180
+    img_height = 180
     for file in glob.glob(f"{jpg_dir}/*.jpg"):
-        entry = single_prediction(file, model, class_names)
+        image = tf.keras.utils.load_img(file, target_size=(img_height, img_width))
+        img_array = tf.keras.utils.img_to_array(image)
+        img_array = tf.expand_dims(img_array, 0) # Create a batch
+        predictions = model.predict(img_array)
+        score = tf.nn.softmax(predictions[0])
+        entry = {}
+        entry['filename'] = os.path.basename(file) # Get the filename without the directory
+        entry['class'] = class_names[np.argmax(score)]
+        entry['score'] = 100 * np.max(score)
         all_predictions.append(entry)
-    
     df = pd.DataFrame(all_predictions)
     if out_dir is None:
         out_dir = os.path.dirname(os.path.realpath(jpg_dir))
-    
     filename = f"{Path(jpg_dir).stem}_prediction_classifer.csv"
     csv_path = f"{out_dir}/{filename}"
     df.to_csv(csv_path)
