@@ -14,6 +14,7 @@ IMAGE_SIZE = (224, 224)
 NUM_CLASSES = 4
 
 # ------------------ Image Loading & Processing ------------------ #
+
 def load_image(image_path: str) -> np.ndarray:
     """
     Load an image from a file path.
@@ -69,6 +70,7 @@ def save_image(image: np.ndarray, output_path: str) -> bool:
     return cv2.imwrite(output_path, image)
 
 # ------------------ Image Rotation ------------------ #
+
 def rotate_single_image(image_path: str, angle: int, output_dir: str) -> bool:
     """
     Rotate a single image based on a given angle and save the rotated image.
@@ -101,6 +103,7 @@ def rotate_single_image(image_path: str, angle: int, output_dir: str) -> bool:
         return False
 
 # ------------------ Model Prediction & Processing ------------------ #
+    
 def get_image_paths(input_image_dir: str) -> List[str]:
     """
     Get a list of image paths in the input directory.
@@ -171,6 +174,7 @@ def rotate_images(image_paths: List[str], predicted_angles: List[int], output_im
     print(f"Total images skipped: {num_skipped}")
 
 # ------------------ Main Function to Predict & Rotate ------------------ #
+    
 def predict_angles(input_image_dir: str, output_image_dir: str) -> None:
     """
     Load a trained model, predict angles for input images, and rotate images accordingly.
