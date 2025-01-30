@@ -5,6 +5,8 @@ import numpy as np
 from glob import glob
 import tensorflow as tf
 from keras.models import load_model
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, module="absl")
 
 # Define constants
 IMAGE_SIZE = (224, 224)
@@ -108,10 +110,12 @@ def predict_angles(input_image_dir: str, output_image_dir: str) -> None:
     model = load_model(model_path)
 
     # Compile the model
-    optimizer = tf.keras.optimizers.Adam(learning_rate=0.0001)
-    model.compile(optimizer=optimizer, loss='categorical_crossentropy', metrics=['accuracy'], run_eagerly=True)
+    optimizer = tf.keras.optimizers.legacy.Adam(learning_rate=0.0001)
+    model.compile(optimizer=optimizer, loss='categorical_crossentropy', metrics=['accuracy'])
 
-    images = np.array(loaded_images)
+    #images = np.array(loaded_images)
+    images = np.array(loaded_images, dtype=np.float32) / 255.0
+    images = images.reshape((-1, IMAGE_SIZE[0], IMAGE_SIZE[1], 3))
 
     # Predict using the model
     predictions = model.predict(images)
