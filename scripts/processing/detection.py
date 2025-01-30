@@ -127,7 +127,7 @@ def main():
         print(f"Error during cropping: {e}")
         return
     
-    print(f"Finished in {time.perf_counter() - start_time:.2f} seconds")
+    print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
 
 if __name__ == '__main__':
     main()
