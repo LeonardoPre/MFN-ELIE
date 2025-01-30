@@ -1,7 +1,8 @@
-# Suppress warning messages during execution
+# Import third-party library
 import warnings
-warnings.filterwarnings('ignore')
 
+# Suppress warning messages during execution
+warnings.filterwarnings('ignore')
 
 def clean_data(data: list[dict]) -> list[dict]:
     """
@@ -14,53 +15,61 @@ def clean_data(data: list[dict]) -> list[dict]:
     Returns:
         list of dict: Preprocessed list of dictionaries.
     """
-    cleaned_data = []  # Create a new list to store cleaned data
-    for item in data:
-        text = item['text']
-        cleaned_text = text.lower()  # Convert text to lowercase
-        cleaned_text = ''.join(e for e in cleaned_text if e.isalnum() or e.isspace())  # Remove punctuation
-        cleaned_text = cleaned_text.replace(' ', '')  # Remove whitespace
-        if 'http' not in cleaned_text:
-            item['text'] = cleaned_text  # Update the text field in the original dictionary
-            cleaned_data.append(item)  # Add the cleaned dictionary to the new list
-    return cleaned_data
-
+    try:
+        cleaned_data = []
+        for item in data:
+            if 'text' not in item:
+                continue
+            text = item['text'].lower()
+            cleaned_text = ''.join(e for e in text if e.isalnum() or e.isspace()).replace(' ', '')
+            if 'http' not in cleaned_text:
+                item['text'] = cleaned_text
+                cleaned_data.append(item)
+        return cleaned_data
+    except Exception as e:
+        print(f"Error cleaning data: {e}")
+        return []
 
 def redundancy(data: list[dict]) -> list[dict]:
     """
-    Calculate transcription redundancy in a preprocessed dataset by identifying duplicate entries.
+    Identify duplicate entries in a preprocessed dataset.
 
     Args:
         data (list of dict): Preprocessed list of dictionaries with labels' transcription.
 
     Returns:
-        list of dict: Preprocessed list of dictionaries with grouped duplicates.
+        list of dict: List of dictionaries containing duplicate entries.
     """
-    data = clean_data(data)
-    text_set = set()
-    duplicates = []
-    for item in data:
-        text = item['text']
-        if text in text_set:
-            duplicates.append(item)
-        text_set.add(text)
-    return duplicates
-
+    try:
+        data = clean_data(data)
+        text_set = set()
+        duplicates = []
+        for item in data:
+            text = item['text']
+            if text in text_set:
+                duplicates.append(item)
+            text_set.add(text)
+        return duplicates
+    except Exception as e:
+        print(f"Error identifying redundant entries: {e}")
+        return []
 
 def per_redundancy(data: list[dict]) -> int:
     """
-    Calculate the percentage of transcription redundancy in a preprocessed dataset with grouped duplicates.
+    Calculate the percentage of transcription redundancy in a dataset.
 
     Args:
-        data (list of dict): Preprocessed list of dictionaries with labels' transcription and grouped duplicates.
+        data (list of dict): Preprocessed list of dictionaries with labels' transcription.
 
     Returns:
         int: Percentage of redundant text.
     """
-    data_clean = clean_data(data)
-    duplicates = redundancy(data_clean)
-    sum_text = len(data_clean)
-    sum_dup = len(duplicates)  # Count duplicates
-    percentage_red = round(sum_dup / sum_text * 100)
-    return percentage_red
-
+    try:
+        data_clean = clean_data(data)
+        duplicates = redundancy(data_clean)
+        sum_text = len(data_clean)
+        sum_dup = len(duplicates)
+        return round((sum_dup / sum_text) * 100) if sum_text > 0 else 0
+    except Exception as e:
+        print(f"Error calculating redundancy percentage: {e}")
+        return 0

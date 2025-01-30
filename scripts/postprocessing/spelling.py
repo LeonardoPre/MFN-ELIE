@@ -12,67 +12,71 @@ from label_processing.utils import load_json, dump_json, read_vocabulary
 
 def get_popular_words(vocabulary: dict, most_frequent: int) -> list[str]:
     """
-    Extract the first n words with the highest occurrence from a vocabulary.
+    Extract the first `most_frequent` words with the highest occurrence from a vocabulary.
 
     Args:
         vocabulary (dict): A dictionary containing word frequencies.
-        most_frequent (int): The number of most frequent words to extract.
+        most_frequent (int): Number of most frequent words to extract.
 
     Returns:
-        list[str]: A list of the most frequent words.
+        list[str]: List of the most frequent words.
     """
     return list(vocabulary.keys())[:most_frequent]
 
-
-def fix_spelling(labels: list[dict], vocabulary: dict, most_frequent: int, threshold: float) -> None:
+def fix_spelling(labels: list[dict], vocabulary: dict, most_frequent: int, threshold: float) -> list[dict]:
     """
-    Fix words' spelling in transcripts if necessary and save the corrected transcripts to a JSON file.
+    Fix spelling errors in transcripts based on a vocabulary.
 
     Args:
-        labels (list[dict]): A list of transcript labels.
-        vocabulary (dict): A dictionary containing word frequencies for spelling suggestions.
-        most_frequent (int): The number of most frequent words to consider for spelling correction.
-        threshold (float): The threshold for character error rate (CER) to apply the correction.
+        labels (list[dict]): List of transcript labels.
+        vocabulary (dict): Dictionary containing word frequencies for spelling suggestions.
+        most_frequent (int): Number of most frequent words to consider for corrections.
+        threshold (float): Character error rate (CER) threshold to apply corrections.
 
     Returns:
-        None
+        list[dict]: List of corrected transcript labels.
     """
     fixed_labels = []
     popular_words = get_popular_words(vocabulary, most_frequent)
+    
     for label in labels:
-        text = label["text"]
-        tokens = word_tokenize(text)
-        for token in tokens:
-            if token.lower() in vocabulary.keys():
-                if vocabulary[token.lower()] <= 2:
+        try:
+            text = label.get("text", "")
+            tokens = word_tokenize(text)
+            for token in tokens:
+                if token.lower() in vocabulary and vocabulary[token.lower()] <= 2:
                     for word in popular_words:
                         cer = jiwer.cer(token.lower(), word)
                         if 0 < cer < threshold:
-                            text = re.sub(token, word, text)
-        fixed_label = {"ID": label["ID"], "text": text}
-        fixed_labels.append(fixed_label)
+                            text = re.sub(rf'\b{re.escape(token)}\b', word, text)
+            fixed_labels.append({"ID": label.get("ID", "Unknown"), "text": text})
+        except Exception as e:
+            print(f"Error processing label {label.get('ID', 'Unknown')}: {e}")
+    
+    return fixed_labels
 
-    dump_json(fixed_labels, "spell_checked_transcripts.json")
-    print(f"Saved transcripts in spell_checked_transcripts.json")
-
+def main():
+    """
+    Main function to execute the spelling correction process.
+    """
+    start_time = time.time()
+    parser = argparse.ArgumentParser(description="Fix spelling errors in transcripts.")
+    parser.add_argument("--transcripts", type=str, required=True, help="Path to the JSON file containing transcripts.")
+    parser.add_argument("--freq", type=int, required=True, help="Number of most frequent words to consider.")
+    parser.add_argument("--dist", type=float, required=True, help="Character error rate threshold for corrections.")
+    parser.add_argument("--voc", type=str, help="Optional path to an existing vocabulary JSON file.")
+    args = parser.parse_args()
+    
+    try:
+        vocabulary = read_vocabulary(args.voc) if args.voc else extract_vocabulary(args.transcripts)
+        labels = load_json(args.transcripts)
+        fixed_labels = fix_spelling(labels, vocabulary, args.freq, args.dist)
+        dump_json(fixed_labels, "spell_checked_transcripts.json")
+        print("Saved corrected transcripts in spell_checked_transcripts.json")
+    except Exception as e:
+        print(f"Error: {e}")
+    
+    print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
 
 if __name__ == "__main__":
-    start_time = time.time()
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--transcripts", type=str)
-    parser.add_argument("--freq", type=int)
-    parser.add_argument("--dist", type=float)
-    parser.add_argument("--voc", nargs='?')
-    args = parser.parse_args()
-    if not args.voc:
-        vocabulary = extract_vocabulary(args.transcripts)
-    else:
-        vocabulary = read_vocabulary(args.voc)
-
-    labels = load_json(args.transcripts)
-    fix_spelling(labels, vocabulary, args.freq, args.dist)
-
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
-
+    main()
