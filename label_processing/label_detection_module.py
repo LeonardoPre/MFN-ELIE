@@ -7,6 +7,8 @@ import detecto.utils
 import concurrent.futures
 import pandas as pd
 import numpy as np
+from typing import Union
+from pathlib import Path
 from pathlib import Path
 from detecto.core import Model
 import label_processing.utils
@@ -28,7 +30,7 @@ class PredictLabel():
     """
 
     def __init__(self, path_to_model: str, classes: list,
-                 jpg_path: str | Path | None = None,
+                 jpg_path: Union[str, Path, None] = None,
                  threshold: float = 0.8) -> None:
         """
         Init Method for the PredictLabel Class.
@@ -52,7 +54,7 @@ class PredictLabel():
         return self._jpg_path
 
     @jpg_path.setter
-    def jpg_path(self, jpg_path: str | Path):
+    def jpg_path(self, jpg_path: Union[str, Path]):
         """Setter for JPG path."""
         if jpg_path == None:
             self._jpg_path = None
@@ -116,7 +118,7 @@ class PredictLabel():
         return pd.DataFrame(entries)
 
 
-def prediction_parallel(jpg_dir: Path | str, predictor: PredictLabel,
+def prediction_parallel(jpg_dir: Union[str, Path], predictor: PredictLabel,
                         n_processes: int) -> pd.DataFrame:
     """
     Perform predictions for all JPG files in a directory with parallel processing.

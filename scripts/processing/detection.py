@@ -14,8 +14,11 @@ warnings.filterwarnings('ignore')
 import label_processing.label_detection_module as scrop
 from label_processing.label_detection_module import create_crops
 
+# Constants
 THRESHOLD = 0.8
-PROCESSES = 1
+PROCESSES = 12
+MODEL_PATH = "../../models/label_detection_model.pth"
+
 
 def parse_arguments() -> argparse.Namespace:
     """
@@ -57,32 +60,74 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
+def validate_paths(jpg_dir: Path, out_dir: str, model_path: str) -> bool:
+    """
+    Validate the existence of directories and model file.
+    
+    Args:
+        jpg_dir (Path): Path to the input directory.
+        out_dir (str): Path to the output directory.
+        model_path (str): Path to the model file.
+    
+    Returns:
+        bool: True if all paths are valid, False otherwise.
+    """
+    if not jpg_dir.exists():
+        print(f"Error: The input directory '{jpg_dir}' does not exist.")
+        return False
+    if not os.path.exists(out_dir):
+        print(f"Warning: The output directory '{out_dir}' does not exist. Creating it now.")
+        os.makedirs(out_dir)
+    if not os.path.exists(model_path):
+        print(f"Error: Model file '{model_path}' not found.")
+        return False
+    return True
 
-# does not execute main if the script is imported as a module
-if __name__ == '__main__': 
-    start = time.perf_counter()
+def main():
+    """
+    Main execution function. Loads the model, processes images,
+    filters predictions, and creates image crops.
+    """
+    start_time = time.perf_counter()
     args = parse_arguments()
-
-    # Get model
-    script_dir = os.path.dirname(__file__)
-    model_path = "../../models/label_detection_model.pth"
-    #model_path = os.path.join(script_dir, rel_path)
-
+    
     jpg_dir = Path(args.jpg_dir)
-    classes = ["label"]
     out_dir = args.out_dir
+    classes = ["label"]
     
-    predictor = scrop.PredictLabel(model_path, classes)
+    if not validate_paths(jpg_dir, out_dir, MODEL_PATH):
+        return
     
-    # 1. Model Predictions
-    df = scrop.prediction_parallel(jpg_dir,predictor, 12)
-    finish = time.perf_counter()
+    try:
+        predictor = scrop.PredictLabel(MODEL_PATH, classes)
+    except Exception as e:
+        print(f"Error initializing model: {e}")
+        return
+    
+    try:
+        # Model Predictions
+        df = scrop.prediction_parallel(jpg_dir, predictor, PROCESSES)
+    except Exception as e:
+        print(f"Error during prediction: {e}")
+        return
+    
+    try:
+        # Filter model predictions and save CSV
+        df = scrop.clean_predictions(jpg_dir, df, THRESHOLD, out_dir=out_dir)
+    except Exception as e:
+        print(f"Error cleaning predictions: {e}")
+        return
+    
+    print(f"Processing finished in {round(time.perf_counter() - start_time, 2)} seconds")
+    
+    try:
+        # Cropping
+        create_crops(jpg_dir, df, out_dir=out_dir)
+    except Exception as e:
+        print(f"Error during cropping: {e}")
+        return
+    
+    print(f"Finished in {time.perf_counter() - start_time:.2f} seconds")
 
-    # 2. Filter model predictions and save csv
-    df = scrop.clean_predictions(jpg_dir, df, THRESHOLD, out_dir = out_dir)
-    print(f"Finished in {round(finish-start, 2)} second(s)")
-
-    # 3. Cropping
-    create_crops(jpg_dir, df, out_dir = out_dir)
-    finish = time.perf_counter()
-    print(f"Finished in {round(finish-start, 2)} second(s)")
+if __name__ == '__main__':
+    main()
