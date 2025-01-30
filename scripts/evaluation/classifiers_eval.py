@@ -46,28 +46,40 @@ def parse_arguments() -> argparse.Namespace:
 
     return parser.parse_args()
 
-
-if __name__ == '__main__': 
+def main():
+    """
+    Main function to evaluate classifier accuracy and generate reports.
+    """
     start_time = time.time()
     args = parse_arguments()
     out_dir = args.out_dir
-
-    # Read the CSV file into a DataFrame
-    df = pd.read_csv(args.df, sep=';')
-
-    # Extract 'pred' and 'gt' columns
+    
+    try:
+        df = pd.read_csv(args.df, sep=';')
+        if "pred" not in df.columns or "gt" not in df.columns:
+            raise ValueError("CSV file must contain 'pred' and 'gt' columns.")
+    except FileNotFoundError:
+        print(f"Error: File '{args.df}' not found.")
+        return
+    except pd.errors.ParserError:
+        print(f"Error: Failed to parse CSV file '{args.df}'.")
+        return
+    except ValueError as e:
+        print(f"Error: {e}")
+        return
+    
     pred = df["pred"]
     gt = df["gt"]
-
-    # Get unique classes from the 'gt' column
-    target = df["gt"].unique().tolist()
-
-    # 1. Accuracy Scores
-    label_evaluation.accuracy_classifier.metrics(target, pred, gt, out_dir=out_dir)
+    target = gt.unique().tolist()
     
-    # 2. Confusion Matrix
-    label_evaluation.accuracy_classifier.cm(target, pred, gt, out_dir=out_dir)
+    try:
+        label_evaluation.accuracy_classifier.metrics(target, pred, gt, out_dir=out_dir)
+        label_evaluation.accuracy_classifier.cm(target, pred, gt, out_dir=out_dir)
+    except Exception as e:
+        print(f"Error during classification evaluation: {e}")
+        return
+    
+    print(f"Finished in {round(time.time() - start_time, 2)} seconds")
 
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
+if __name__ == '__main__':
+    main()
