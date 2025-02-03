@@ -1,0 +1,24 @@
+/* Ensure the content fits within the page */
+.document {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 20px;  /* Adjust padding as needed */
+}
+
+/* If you want to adjust the container width or margins */
+.body {
+    margin: 0;
+    padding: 20px;
+}
+
+/* For adjusting the content container */
+.sphinxsidebar {
+    display: none; /* Optional: hide sidebar for more space */
+}
+
+.content {
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+}

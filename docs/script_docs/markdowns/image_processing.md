@@ -12,7 +12,7 @@ Key processing steps encompass:
 
 4. Rotation of single-label images to optimize the OCR output.
 
-5. Application of OCR, utilizing tools such as Google Vision or Pytesseract, to extract text from the images.
+5. Application of OCR, utilizing tools such as Google Vision or Tessearct, to extract text from the images.
 
 
 ## Scripts

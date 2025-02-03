@@ -7,7 +7,7 @@ Collection Mining - Entomological Label Information Extraction
 
 Introduction
 ------------
-This package integrates a range of AI models and functional components, meticulously designed to facilitate the detection, classification, rotation, OCR, and clustering of entomology specimen labels. 
+This package integrates a range of AI models and functional modules, designed to facilitate the detection, classification, rotation, OCR, and clustering of entomology specimen labels. 
 It serves as the foundational framework for the initial steps of information extraction, working in conjunction with the python-mfnb clustering package, which handles clustering in subsequent stages.
 
 
@@ -15,8 +15,8 @@ Features
 --------
 - **AI Models Integration:** Three specialized TensorFlow classifiers for various label styles.
 - **Text Extraction:** Modules for label classification, image preprocessing, and OCR postprocessing.
-- **Versatility:** Compatible with both Pytesseract and Google Vision OCR.
-- **Efficiency:** Streamlines entomology label processing, saving time and resources.
+- **Versatility:** Compatible with both Tesseract and Google Vision API.
+- **Efficiency:** Streamlines entomology label digitalisation, saving time and resources.
 
 For more detailed insights into the methodology, please refer to the forthcoming paper: Margot Belot et al. (in preparation), *A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels*.
 
@@ -30,7 +30,7 @@ Installation
 
 2. Clone the repository:
 
-   ``git clone https://code.naturkundemuseum.berlin/collection-mining/label_processing.git``
+   ``https://github.com/MfN-Berlin/label_processing.git``
 
 3. Navigate to the repository directory:
 
@@ -81,10 +81,10 @@ Setting up Google Cloud Vision API and getting credentials
 - The credentials json file should then be provided as an input in the `vision.py` script.
 
 
-Installing Pytesseract for MacOS
+Installing Tessearct for MacOS
 --------------------------------
-Informations about Pytesseract can be found `here`_ or `this website`_.
-To install Pytesseract with Homebrew, first install `it`_ and follow the `steps`_.
+Informations about Tessearct can be found `here`_ or `this website`_.
+To install Tessearct with Homebrew, first install `it`_ and follow the `steps`_.
 
 .. _on the website: https://cloud.google.com/vision/docs/setup
 .. _here: https://pypi.org/project/pytesseract/
