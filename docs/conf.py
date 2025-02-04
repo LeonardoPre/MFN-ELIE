@@ -21,12 +21,11 @@ extensions = [
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
-# Ensure _static exists to avoid warnings
 html_static_path = ["_static"]
-html_logo = "_static/logo.png"  # Ensure the file exists
+html_logo = os.path.abspath("_static/logo.png")
 
 # -- Options for HTML output -------------------------------------------------
-html_theme = "cloud"
+html_theme = "sphinx_rtd_theme"
 
 # Mock imports for external dependencies
 autodoc_mock_imports = ["google.cloud"]
