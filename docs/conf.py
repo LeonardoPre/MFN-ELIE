@@ -1,35 +1,35 @@
 # Configuration file for the Sphinx documentation builder.
-#
-# For the full list of built-in configuration values, see the documentation:
+# For the full list of built-in configuration values, see:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-# -- Project information -----------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
+import sys
+import os
 
-project = 'ELIE'
-copyright = '2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss'
-authors = 'Margot Belot, Olha Svezhentseva, Leonardo Preuss'
-release = '1.0.0'
+# -- Project information -----------------------------------------------------
+project = "ELIE"
+copyright = "2023, Margot Belot, Olha Svezhentseva, Leonardo Preuss"
+author = "Margot Belot, Olha Svezhentseva, Leonardo Preuss"
+release = "1.0.0"
 
 # -- General configuration ---------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
+extensions = [
+    "sphinx.ext.todo",
+    "sphinx.ext.viewcode",
+    "sphinx.ext.autodoc",
+]
 
-extensions = ['sphinx.ext.todo', 'sphinx.ext.viewcode', 'sphinx.ext.autodoc']
+templates_path = ["_templates"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
-templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
-
-# default is _static but this created a Warning, since its empty
-html_static_path = ['_static']
-html_logo = "_static/logo.png"
+# Ensure _static exists to avoid warnings
+html_static_path = ["_static"]
+html_logo = "_static/logo.png"  # Ensure the file exists
 
 # -- Options for HTML output -------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
+html_theme = "cloud"
 
-html_theme = 'cloud'
+# Mock imports for external dependencies
+autodoc_mock_imports = ["google.cloud"]
 
-autodoc_mock_imports = ['google.cloud']
-
-import sys, os
-
+# Ensure the correct module path for autodoc
 sys.path.insert(0, os.path.abspath(".."))
