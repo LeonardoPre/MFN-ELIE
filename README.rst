@@ -18,9 +18,9 @@ Features
 - **Versatility:** Compatible with both Tesseract and Google Vision API.
 - **Efficiency:** Streamlines entomology label digitalisation, saving time and resources.
 
-For more detailed insights into the methodology, please refer to the forthcoming paper: `Margot Belot et al. (in preparation), *A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels*`_
+For more detailed insights into the methodology, please refer to the forthcoming paper: `Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels`_
 
-.. _Margot Belot et al. (in preparation), *A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels*: https://biss.pensoft.net/article/112466/
+.. _Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels: https://biss.pensoft.net/article/112466/
 
 Installation
 ------------
