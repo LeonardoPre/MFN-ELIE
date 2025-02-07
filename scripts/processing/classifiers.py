@@ -37,7 +37,7 @@ def parse_arguments() -> argparse.Namespace:
         type=int,
         choices=range(1, 4),
         help=('Write the number of the selected classifier model:\n'
-             '1: nuri or not_nuri\n'
+             '1: identifier or not_identifier\n'
              '2: handwritten or printed\n'
              '3: multi label image or single label image')
     )
@@ -70,7 +70,7 @@ def get_model_path(model_int: int) -> str:
     """
     script_dir = os.path.dirname(__file__)
     model_paths = {
-        1: "../../models/label_classifier_nuri_not_nuri",
+        1: "../../models/label_classifier_identifier_not_identifier",
         2: "../../models/label_classifier_hp",
         3: "../../models/label_classifier_multi_single"
     }
@@ -87,7 +87,7 @@ def get_class_names(model_int: int) -> list:
         list: List of class names for the selected model.
     """
     class_names = {
-        1: ["not_nuri", "nuri"],
+        1: ["not_identifier", "identifier"],
         2: ["handwritten", "printed"],
         3: ["multi", "single"]
     }
