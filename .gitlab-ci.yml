@@ -7,3 +7,6 @@ test_utils:
     - pip install --upgrade pip
     - pip install --no-cache-dir -r requirements.txt
     - python -m unittest unit_tests/label_processing_tests/test_utils.py
+  rules:
+    - changes:
+      - ./label_processing/*.py
