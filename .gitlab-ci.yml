@@ -2,7 +2,7 @@ test_utils:
   stage: test
   image: python:3.11
   script:
-    - apt-get update && apt-get install ffmpeg libsm6 libxext6  -y
+    - apt-get update && apt-get install -y python3-opencv
     - pip install --upgrade pip
     - pip install -r requirements.txt
     - python -m unittest unit_tests/label_processing_tests/test_utils.py
