@@ -16,8 +16,8 @@ class TestSegmentationCropping(unittest.TestCase):
         jpg_path (Path): The file path to a sample JPG image for testing.
         label_predictor (PredictLabel): An instance of the PredictLabel class for testing.
     """
-    path_to_model = "../../models/label_detection_model.pth"
-    jpg_path: Path =  Path("../testdata/uncropped/coll.mfn-berlin.de_u_43acf9__label.jpg")
+    path_to_model = "./models/label_detection_model.pth"
+    jpg_path: Path =  Path("data/uncropped/CASENT0922705_L.jpg")
     label_predictor = PredictLabel(path_to_model, ["label"], jpg_path)
 
     
@@ -61,7 +61,7 @@ class TestSegmentationCropping(unittest.TestCase):
         Verifies that the parallel class prediction method returns a DataFrame with the predicted entries,
         and the DataFrame has the correct number of columns.
         """
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
+        df = prediction_parallel("./data/uncropped", self.label_predictor, 1)
         # print(df["score"])
         self.assertIsInstance(df, pd.DataFrame)
         self.assertEqual(len(df.columns), 7)
@@ -73,7 +73,7 @@ class TestSegmentationCropping(unittest.TestCase):
         Verifies that the correct number of labels are detected in a single image.
         """
         df = self.label_predictor.class_prediction(self.jpg_path)
-        self.assertEqual(len(df), 3)
+        self.assertEqual(len(df), 5)
 
     def test_number_of_labels_detected_image_folder(self):
         """
@@ -81,8 +81,8 @@ class TestSegmentationCropping(unittest.TestCase):
 
         Verifies that the correct number of labels are detected in a folder of images.
         """
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
-        self.assertEqual(len(df), 16)
+        df = prediction_parallel("./data/uncropped", self.label_predictor, 1)
+        self.assertEqual(len(df), 20)
 
     def test_threshold(self):
         """
@@ -90,9 +90,9 @@ class TestSegmentationCropping(unittest.TestCase):
 
         Verifies that the cleaning function removes entries below the specified threshold.
         """
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
+        df = prediction_parallel("./data/uncropped", self.label_predictor, 1)
         # print(df["score"])
-        clean_df = clean_predictions(Path("../testdata/uncropped"), df,1.0)
+        clean_df = clean_predictions(Path("./data/uncropped"), df,1.0)
         self.assertEqual(len(clean_df),0)
 
     def test_crops(self):
@@ -101,9 +101,9 @@ class TestSegmentationCropping(unittest.TestCase):
 
         Verifies that crop files are created for each prediction in the specified output directory.
         """
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
+        df = prediction_parallel("./data/uncropped", self.label_predictor, 1)
         # no cleaning
-        create_crops(Path("../testdata/uncropped"), df, out_dir=Path("check_crops"))
+        create_crops(Path("./data/uncropped"), df, out_dir=Path("check_crops"))
         crop_files = glob.glob(os.path.join(Path("check_crops/uncropped_cropped"),'*.jpg'))
         self.assertEqual(len(df),len(crop_files))
     

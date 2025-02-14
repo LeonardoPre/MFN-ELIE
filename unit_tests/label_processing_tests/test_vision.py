@@ -9,7 +9,7 @@ class TestVisionApi(unittest.TestCase):
     """
     A test suite for the VisionApi class.
     """
-    image_path: Path =  Path("../testdata/cropped_pictures/coll.mfn-berlin.de_u_115ff7__Preview_label_typed_1.jpg")
+    image_path: Path =  Path("data/cropped_pictures/coll.mfn-berlin.de_u_115ff7__Preview_label_typed_1.jpg")
     global_vision = VisionApi.read_image(image_path, "test")
     
     

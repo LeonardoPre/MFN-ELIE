@@ -4,7 +4,7 @@ import torch
 import os
 import glob
 import detecto.utils
-import concurrent.futures
+import multiprocessing as mp
 import pandas as pd
 import numpy as np
 from typing import Union
@@ -135,7 +135,8 @@ def prediction_parallel(jpg_dir: Union[str, Path], predictor: PredictLabel,
         jpg_dir = Path(jpg_dir)
 
     file_names: list[Path] = list(jpg_dir.glob("*.jpg"))
-    with concurrent.futures.ProcessPoolExecutor(max_workers=n_processes) as executor:
+    mp.set_start_method('spawn', force=True)
+    with mp.Pool(n_processes) as executor:
         results = executor.map(predictor.class_prediction, file_names)
 
     final_results = []
