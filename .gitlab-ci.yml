@@ -1,10 +1,9 @@
 test_utils:
   stage: test
-  image: python:3.11
+  image: leonardopr2/base-image-tests
   tags:
     - saas-linux-medium-amd64
   script:
-    - apt-get update && apt-get install -y python3-opencv
     - pip install --upgrade pip
     - pip install --no-cache-dir -r requirements.txt
     - python -m unittest unit_tests/label_processing_tests/test_utils.py
