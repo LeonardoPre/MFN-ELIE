@@ -6,7 +6,7 @@ from label_evaluation.accuracy_classifier import *
 class TestMetricsFunctions(unittest.TestCase):
     def setUp(self):
         """ Set up test data from CSV file. """
-        file_path = "../testdata/gt_pred_classifierHP.csv"
+        file_path = "../testdata/gt_pred_classiferHP.csv"
         df = pd.read_csv(file_path, sep=';')
         
         self.pred = df['pred']
