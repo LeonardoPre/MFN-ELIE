@@ -1,6 +1,8 @@
 test_utils:
   stage: test
   image: python:3.11
+  tags:
+    - saas-linux-medium-amd64
   script:
     - apt-get update && apt-get install -y python3-opencv
     - pip install --upgrade pip
