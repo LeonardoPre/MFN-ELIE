@@ -1,7 +1,7 @@
 # Import the necessary module from the 'label_processing' module package
 import label_processing.tensorflow_classifier
 
-# Import third-party libraries
+# Import third party libraries
 import argparse
 import os
 import warnings
