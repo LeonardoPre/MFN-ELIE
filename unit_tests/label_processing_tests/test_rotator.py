@@ -1,24 +1,30 @@
 import unittest
-import os
+import numpy as np
+from label_processing.label_rotation_module import load_image, rotate_image
 
-# Import the necessary module from the 'label_processing' module package
-from label_processing.label_rotation_module import *
+class TestImageRotationModule(unittest.TestCase):
+    
+    def test_load_image(self):
+        img_path = "../testdata/not_empty/CASENT0179609_L_label_typed_3.jpg"
+        
+        # Ensure the image can be loaded successfully
+        image = load_image(img_path)
+        self.assertIsInstance(image, np.ndarray, "Loaded image is not a numpy array!")
+        self.assertGreater(image.size, 0, "Loaded image is empty!")
 
-class TestRotateImage(unittest.TestCase):
     def test_rotate_image(self):
-        filename = "BLF1542(10)-6_L_label_handwritten_1.jpg"
-        img_path = f"../testdata/cropped_pictures/{filename}"
-        output_dir = '../testdata//output'
-        angle = 1 
+        img_path = "../testdata/not_empty/CASENT0179609_L_label_typed_3.jpg"
+        angle = 1  # Rotate by 90 degrees
         
-        # Call the function to test
-        rotate_image(img_path, angle, output_dir)
+        # Load the image
+        image = load_image(img_path)
         
-        # Construct the rotated image path
-        rotated_img_path = os.path.join(output_dir, os.path.basename(img_path))
+        # Rotate the image
+        rotated_image = rotate_image(image, angle)
         
-        # Check if the rotated image is created in the output directory
-        self.assertTrue(os.path.exists(rotated_img_path), "Rotated image file not found")
+        # Ensure the rotated image is still a numpy array and has a shape
+        self.assertIsInstance(rotated_image, np.ndarray, "Rotated image is not a numpy array!")
+        self.assertEqual(len(rotated_image.shape), 3, "Rotated image does not have 3 dimensions (height, width, channels)!")
 
 if __name__ == '__main__':
     unittest.main()
