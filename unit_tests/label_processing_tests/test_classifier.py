@@ -11,10 +11,10 @@ class TestTFClassifier(unittest.TestCase):
     """
     A test suite for the TensorFlow classifier module.
     """
-    model = get_model("../../models/label_classifier_hp")
+    model = get_model("models/label_classifier_hp")
     classes = ['handwritten', 'printed']
-    outdir = "../testdata/output"
-    jpg_dir = "../testdata/cropped_pictures"
+    outdir = "data/output"
+    jpg_dir = "data/cropped_pictures"
     df = class_prediction(model, classes,
                           jpg_dir, outdir)
 
@@ -25,7 +25,7 @@ class TestTFClassifier(unittest.TestCase):
         This test checks if the class prediction function creates the expected output CSV file
         and if the number of rows in the DataFrame matches the number of images in the input directory.
         """
-        self.assertTrue(os.path.exists("../testdata/output/cropped_pictures_prediction_classifer.csv"))
+        self.assertTrue(os.path.exists("./data/output/cropped_pictures_prediction_classifer.csv"))
         self.assertEqual(len(self.df.index), len(os.listdir(self.jpg_dir)))
 
     def test_class_prediction_empty(self):
@@ -34,7 +34,7 @@ class TestTFClassifier(unittest.TestCase):
 
         This test checks if the function raises a FileNotFoundError when given an empty input directory.
         """
-        empty_dir = "../testdata/empty_dir"
+        empty_dir = "./data/empty_dir"
         Path(empty_dir).mkdir(parents=True, exist_ok=True)
         self.assertRaises(FileNotFoundError, class_prediction, self.model, self.classes, empty_dir, self.outdir)
 

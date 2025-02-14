@@ -12,8 +12,8 @@ class TestImageFilter(unittest.TestCase):
 
     def setUp(self):
         """Create test directories and images before each test."""
-        self.test_input_dir = Path("../testdata/cropped_pictures")
-        self.test_output_dir = Path("../testdata/output")
+        self.test_input_dir = Path("data/cropped_pictures")
+        self.test_output_dir = Path("data/output")
 
         # Ensure input directory exists
         self.test_input_dir.mkdir(parents=True, exist_ok=True)
