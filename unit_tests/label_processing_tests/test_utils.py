@@ -19,8 +19,8 @@ class TestUtils(unittest.TestCase):
 
         This test checks if the check_dir function correctly handles directories with and without JPG files.
         """
-        dir_with_jpgs = Path("../testdata/cropped_pictures")
-        dir_without = Path("../testdata")
+        dir_with_jpgs = Path("./data/cropped_pictures")
+        dir_without = Path("./data")
         self.assertIsNone(check_dir(dir_with_jpgs))
         with self.assertRaises(FileNotFoundError):
             check_dir(dir_without)
