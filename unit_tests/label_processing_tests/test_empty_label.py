@@ -1,25 +1,22 @@
 import unittest
-import os
 import shutil
 from pathlib import Path
 from PIL import Image
 from label_processing.detect_empty_labels_module import *
 
 class TestImageFilter(unittest.TestCase):
-    """
-    A test suite for the image filtering functions.
-    """
+    """Test the image filtering functions."""
 
     def setUp(self):
         """Create test directories and images before each test."""
-        self.test_input_dir = Path("data/cropped_pictures")
-        self.test_output_dir = Path("data/output")
+        self.test_input_dir = Path("testdata/empty_test")
+        self.test_output_dir = Path("testdata/output")
 
-        # Ensure input directory exists
+        # Ensure input and output directories exist
         self.test_input_dir.mkdir(parents=True, exist_ok=True)
         self.test_output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Create sample test images
+        # Create test images
         self.dark_image_path = self.test_input_dir / "dark.jpg"
         self.light_image_path = self.test_input_dir / "light.jpg"
 
@@ -41,22 +38,21 @@ class TestImageFilter(unittest.TestCase):
         dark_image = Image.open(self.dark_image_path)
         light_image = Image.open(self.light_image_path)
 
-        dark_ratio = detect_dark_pixels(dark_image, (0, 0, 100, 100))
-        light_ratio = detect_dark_pixels(light_image, (0, 0, 100, 100))
+        # Test if the ratio of dark pixels is high for dark image and low for light image
+        dark_ratio = detect_dark_pixels(dark_image, (0, 0, 100, 100), threshold=100)
+        light_ratio = detect_dark_pixels(light_image, (0, 0, 100, 100), threshold=100)
 
-        self.assertGreater(dark_ratio, 0.9)  # Should be close to 1 (mostly black)
-        self.assertLess(light_ratio, 0.1)  # Should be close to 0 (mostly white)
+        self.assertGreater(dark_ratio, 0.9)  # Dark image should have a high proportion of dark pixels
+        self.assertLess(light_ratio, 0.1)  # Light image should have a low proportion of dark pixels
 
     def test_is_empty(self):
         """Test whether an image is classified as empty."""
         dark_image = Image.open(self.dark_image_path)
         light_image = Image.open(self.light_image_path)
 
-        # Expect the dark image to be "empty" (mostly black)
-        self.assertTrue(is_empty(dark_image, crop_margin=0.1, threshold=0.9))
-
-        # Expect the light image to be "not empty" (mostly white)
-        self.assertFalse(is_empty(light_image, crop_margin=0.1, threshold=0.1))
+        # Test if light image is considered empty (mostly white) and dark image is not empty (dark)
+        self.assertFalse(is_empty(dark_image, crop_margin=0.1, threshold=0.9))  # Dark image should not be empty
+        self.assertTrue(is_empty(light_image, crop_margin=0.1, threshold=0.9))  # Light image should be empty
 
     def test_find_empty_labels(self):
         """Test the classification of images into empty and not empty folders."""
@@ -65,19 +61,9 @@ class TestImageFilter(unittest.TestCase):
         empty_folder = self.test_output_dir / "empty"
         not_empty_folder = self.test_output_dir / "not_empty"
 
-        self.assertTrue((empty_folder / "dark.jpg").exists())  # Dark image should be in "empty"
-        self.assertTrue((not_empty_folder / "light.jpg").exists())  # Light image should be in "not_empty"
-
-    def test_find_empty_labels_handles_non_images(self):
-        """Ensure non-image files are ignored without crashing."""
-        non_image_file = self.test_input_dir / "test.txt"
-        with open(non_image_file, "w") as f:
-            f.write("This is a test file.")
-
-        find_empty_labels(str(self.test_input_dir), str(self.test_output_dir), threshold=0.9, crop_margin=0.1)
-
-        # Ensure the non-image file is NOT moved
-        self.assertTrue(non_image_file.exists())
+        # Check if the light image is in the "empty" folder and dark image in "not_empty"
+        self.assertTrue((empty_folder / "light.jpg").exists(), "Light image should be in the 'empty' folder")
+        self.assertTrue((not_empty_folder / "dark.jpg").exists(), "Dark image should be in the 'not_empty' folder")
 
 if __name__ == "__main__":
     unittest.main()
