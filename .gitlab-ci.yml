@@ -2,6 +2,6 @@ test_utils:
   stage: test
   image: python:3.8
   script:
-    - python -m pip install --upgrade pip
-    - python -m pip install -r requirements.txt
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
     - python -m unittest unit_tests/label_processing_tests/test_utils.py
