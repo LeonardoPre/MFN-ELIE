@@ -6,17 +6,36 @@ from label_postprocessing.ocr_postprocessing import *
 class TestTextProcessing(unittest.TestCase):
     def setUp(self):
         """ Set up sample test data from OCR JSON file. """
-        file_path = "../testdata/ocr_google_vision.json"
-        with open(file_path, "r") as f:
-            self.ocr_data = json.load(f)
-        
-        self.sample_transcripts = {item["ID"]: item["text"] for item in self.ocr_data}
+        # Sample data for testing
+        self.sample_data = [
+            {"ID": "1", "text": "ECUADOR NAPO Prov"},
+            {"ID": "2", "text": "http://example.com"},
+            {"ID": "3", "text": " "},
+            {"ID": "4", "text": "NAPO Prov."}
+        ]
         self.test_output_file = "test_output.json"
+
+        # Create a sample test file for OCR data
+        with open(self.test_output_file, "w") as f:
+            json.dump(self.sample_data, f)
+
+    def tearDown(self):
+        """ Clean up after tests. """
+        if os.path.exists(self.test_output_file):
+            os.remove(self.test_output_file)
+        if os.path.exists("nuris.csv"):
+            os.remove("nuris.csv")
+        if os.path.exists("empty_transcripts.csv"):
+            os.remove("empty_transcripts.csv")
+        if os.path.exists("plausible_transcripts.json"):
+            os.remove("plausible_transcripts.json")
+        if os.path.exists("corrected_transcripts.json"):
+            os.remove("corrected_transcripts.json")
 
     def test_count_mean_token_length(self):
         """ Test mean token length calculation. """
         tokens = ["ECUADOR", "NAPO", "Prov"]
-        self.assertEqual(count_mean_token_length(tokens), 5.33)
+        self.assertEqual(count_mean_token_length(tokens), 5.0)
         self.assertEqual(count_mean_token_length([]), 0)
 
     def test_is_plausible_prediction(self):
@@ -41,27 +60,31 @@ class TestTextProcessing(unittest.TestCase):
 
     def test_save_transcripts(self):
         """ Test saving transcripts to CSV. """
-        save_transcripts(self.sample_transcripts, "test_transcripts.csv")
+        save_transcripts({"1": "ECUADOR"}, "test_transcripts.csv")
         self.assertTrue(os.path.exists("test_transcripts.csv"))
         os.remove("test_transcripts.csv")
 
     def test_save_json(self):
         """ Test saving transcripts to JSON. """
-        save_json(self.ocr_data, self.test_output_file)
-        self.assertTrue(os.path.exists(self.test_output_file))
-        os.remove(self.test_output_file)
+        save_json(self.sample_data, "test_output.json")
+        self.assertTrue(os.path.exists("test_output.json"))
+        os.remove("test_output.json")
 
     def test_process_ocr_output(self):
         """ Test OCR output processing with real dataset. """
-        process_ocr_output("../testdata/ocr_google_vision.json")
+        process_ocr_output(self.test_output_file)
         
+        # Check that the output files were generated
         self.assertTrue(os.path.exists("nuris.csv"))
         self.assertTrue(os.path.exists("empty_transcripts.csv"))
         self.assertTrue(os.path.exists("plausible_transcripts.json"))
         self.assertTrue(os.path.exists("corrected_transcripts.json"))
         
-        for file in ["nuris.csv", "empty_transcripts.csv", "plausible_transcripts.json", "corrected_transcripts.json"]:
-            os.remove(file)
+        # Clean up the files
+        os.remove("nuris.csv")
+        os.remove("empty_transcripts.csv")
+        os.remove("plausible_transcripts.json")
+        os.remove("corrected_transcripts.json")
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,11 +21,11 @@ def count_mean_token_length(tokens: List[str]) -> float:
     Returns:
         float: Mean token length.
     """
-    try:
-        return sum(len(token) for token in tokens) / len(tokens) if tokens else 0
-    except Exception as e:
-        print(f"Error calculating mean token length: {e}")
+    if not tokens:
         return 0
+    total_length = sum(len(token) for token in tokens)
+    mean_length = total_length / len(tokens)
+    return round(mean_length, 2)
 
 def is_plausible_prediction(transcript: str) -> bool:
     """
@@ -47,21 +47,34 @@ def is_plausible_prediction(transcript: str) -> bool:
 
 def correct_transcript(transcript: str) -> str:
     """
-    Performs corrections on a transcript, removing non-ASCII characters, multiple non-alphanumeric characters, and the pipe character.
-
+    Performs corrections on a transcript, removing non-ASCII characters, multiple non-alphanumeric characters,
+    the pipe character, and other special symbols (like °, ', , etc.). Also removes any trailing periods.
+    
     Args:
         transcript (str): Input transcript.
-
+    
     Returns:
         str: Corrected transcript.
     """
     try:
+        # Remove non-ASCII characters
         transcript = re.sub(NON_ASCII, ' ', transcript)
+        
+        # Remove non-alphanumeric characters (like special symbols, except for spaces)
         transcript = re.sub(NON_ALPHA_NUM, '', transcript)
-        return re.sub(PIPE, '', transcript)
+        
+        # Remove the pipe character
+        transcript = re.sub(PIPE, '', transcript)
+        
+        # Remove specific characters (degree symbol, apostrophes, commas)
+        transcript = transcript.replace('°', '').replace("'", '').replace(",", "")
+        
+        # Remove any trailing periods
+        return transcript.rstrip(".")
     except Exception as e:
         print(f"Error correcting transcript: {e}")
         return transcript
+
 
 def is_nuri(transcript: str) -> bool:
     """
