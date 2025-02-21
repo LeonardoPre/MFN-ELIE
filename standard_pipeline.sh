@@ -53,8 +53,8 @@ typed_dir="${output_dir}/printed"
 
 run_command "classifiers.py -m 2 -o ${output_dir} -j ${not_nuri_dir}" "$outlog"  
 
-echo "step 5: performing OCR and saving resulting JSON in ${results_ocr}" 
 results_ocr="${output_dir}/ocr_preprocessed.json"
+echo "step 5: performing OCR and saving resulting JSON in ${results_ocr}" 
 run_command "tesseract.py -d ${typed_dir} -o ${output_dir}" "$outlog"
 
 echo "step 6: postprocessing..."
