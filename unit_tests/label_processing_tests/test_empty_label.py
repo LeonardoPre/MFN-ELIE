@@ -2,7 +2,7 @@ import unittest
 import shutil
 from pathlib import Path
 from PIL import Image
-from label_processing.detect_empty_labels_module import *
+from label_processing.detect_empty_labels import *
 
 class TestImageFilter(unittest.TestCase):
     """Test the image filtering functions."""

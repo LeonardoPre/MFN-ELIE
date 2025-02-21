@@ -4,7 +4,7 @@ from pathlib import Path
 import detecto
 
 # Import the necessary module from the 'label_processing' module package
-from label_processing.label_detection_module import *
+from label_processing.label_detection import *
 
 
 class TestSegmentationCropping(unittest.TestCase):

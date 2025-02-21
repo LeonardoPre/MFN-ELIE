@@ -1,11 +1,11 @@
 import unittest
 import numpy as np
-from label_processing.label_rotation_module import load_image, rotate_image
+from label_processing.label_rotation import load_image, rotate_image
 
 class TestImageRotationModule(unittest.TestCase):
     
     def test_load_image(self):
-        img_path = "../testdata/not_empty/CASENT0179609_L_label_typed_3.jpg"
+        img_path = "../testdata/not_empty/5892d423-3d72-4041-914c-0065195ad572_label_front_0002_label_single.jpg"
         
         # Ensure the image can be loaded successfully
         image = load_image(img_path)
@@ -13,7 +13,7 @@ class TestImageRotationModule(unittest.TestCase):
         self.assertGreater(image.size, 0, "Loaded image is empty!")
 
     def test_rotate_image(self):
-        img_path = "../testdata/not_empty/CASENT0179609_L_label_typed_3.jpg"
+        img_path = "../testdata/not_empty/5892d423-3d72-4041-914c-0065195ad572_label_front_0002_label_single.jpg"
         angle = 1  # Rotate by 90 degrees
         
         # Load the image

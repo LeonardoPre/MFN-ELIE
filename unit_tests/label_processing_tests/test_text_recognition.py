@@ -16,7 +16,7 @@ class TestImageProcessor(unittest.TestCase):
         image_path (Path): The file path to a sample image for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path =  Path("data/cropped_pictures/coll.mfn-berlin.de_u_115ff7__Preview_label_typed_1.jpg")
+    image_path: Path =  Path("../testdata/not_empty/184789cd-ffb4-4869-8b21-31d2c4099529_label_front_0001_label_single.jpg")
     image = cv2.imread(str(image_path))
     
     
@@ -69,7 +69,7 @@ class TestImageProcessor(unittest.TestCase):
         Checks if the save_image method correctly saves the image to the specified path.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
-        path = "data/output"
+        path = "../testdata/output"
         expected_path = Path(f"{path}/{self.image_path.name}")
         preprocessor.save_image(path)
         self.assertTrue(expected_path.exists())
@@ -93,7 +93,7 @@ class TestTesseract(unittest.TestCase):
         image_path (Path): The file path to a sample image for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path =  Path("data/cropped_pictures/coll.mfn-berlin.de_u_115ff7__Preview_label_typed_1.jpg")
+    image_path: Path =  Path("../testdata/not_empty/CASENT0179609_L_label_typed_1.jpg")
     image = cv2.imread(str(image_path))
     
     def test_constructor_no_image(self):
