@@ -90,7 +90,17 @@ def main():
     """
     start_time = time.perf_counter()
     args = parse_arguments()
+<<<<<<< HEAD
     
+=======
+
+    # Get model
+    script_dir = os.path.dirname(__file__)
+    model_path = "../../models/label_detection_model.pth"
+    model_path = os.path.join(script_dir, model_path)
+    #model_path = "/home/leonardopreuss/Projects/mfnb_label_pipeline/python-label_processing_private/old/models/model_labels_box.pth"
+
+>>>>>>> 89b5509 (tried out a few things with docker, but will be a throw away branch)
     jpg_dir = Path(args.jpg_dir)
     out_dir = args.out_dir
     classes = ["label"]

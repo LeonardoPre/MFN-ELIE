@@ -1,0 +1,84 @@
+version: '3'
+
+services:
+
+  rotator:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      rotation
+    build: 
+      context: .
+      dockerfile: pipelines/rotatotion.dockerfile
+    volumes:
+      - ./data:/app/data
+    command: 
+      python3 rotation.py -p rotation_model.h5 -i data/cropped_pictures -o data/
+    
+
+
+  nuri_notnuri_classifier:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      classification
+    build: 
+      context: .
+      dockerfile: pipelines/classification.dockerfile
+    volumes:
+      - ./data:/app/data
+    command:
+      python3 classifiers.py -p label_classifier_nuri_not_nuri -c classes/nuri_classes.txt -j data/rotated -o data/
+    depends_on:
+      rotator:
+        condition: service_completed_successfully
+
+  handwriten_printed_classifier:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      classification
+    build: 
+      context: .
+      dockerfile: pipelines/classification.dockerfile
+    volumes:
+      - ./data:/app/data
+    command:
+      python3 classifiers.py -p label_classifier_hp -c classes/hp_classes.txt -j data/not_nuri -o data
+    depends_on:
+      nuri_notnuri_classifier:
+        condition: service_completed_successfully
+  
+
+  tesseract:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      tesseract
+    build: 
+      context: .
+      dockerfile: pipelines/tesseract.dockerfile
+    volumes:
+      - ./data:/app/data
+    
+    command:
+      python3 tesseract.py -d data/printed -o data/
+    depends_on:
+      handwriten_printed_classifier:  
+        condition: service_completed_successfully
+  
+  postprocessing:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      postprocessing
+    build: 
+      context: .
+      dockerfile: pipelines/postprocessing.dockerfile
+    volumes:
+      - ./data:/app/data
+    command:
+      python3 process.py -j data/ocr_preprocessed.json -o data/
+    depends_on:
+      tesseract:  
+        condition: service_completed_successfully
