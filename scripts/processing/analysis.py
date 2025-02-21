@@ -5,7 +5,7 @@ import sys
 import time
 
 # Import the necessary module from the 'label_processing' module package
-from label_processing.detect_empty_labels_module import find_empty_labels
+from label_processing.detect_empty_labels import find_empty_labels
 
 
 def parse_arguments() -> argparse.Namespace:
