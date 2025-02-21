@@ -89,7 +89,7 @@ def main():
         return
     
     try:
-        predict_angles(args.input_image_dir, args.output_image_dir)
+        predict_angles(args.input_image_dir, args.output_image_dir, args.model_path)
         print(f"\nThe rotated images have been successfully saved in {args.output_image_dir}")
     except Exception as e:
         print(f"Error during image rotation: {e}")
