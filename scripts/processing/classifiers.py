@@ -104,9 +104,6 @@ def get_class_names(model_int: int) -> list:
         2: ["handwritten", "printed"],
         3: ["multi", "single"]
     }
-<<<<<<< HEAD
-    return class_names.get(model_int, [])
-=======
     return class_names.get(model_int)
 
 def get_class_names_path(classes_path):
@@ -123,7 +120,6 @@ def get_class_names_path(classes_path):
         class_names = f.read().splitlines()
     return class_names
 
->>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
 
 def main():
     """
