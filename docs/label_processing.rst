@@ -4,23 +4,23 @@ label\_processing
 Submodules
 ----------
 
-label\_processing.detect\_module module
------------------------------------------
+label_processing.detect_empty_labels_module module
+--------------------------------------------------
 
 .. automodule:: label_processing.detect_empty_labels_module
    :members:
    :undoc-members:
    :show-inheritance:
 
-label\_processing.rotation\_module module
------------------------------------------
+label\_processing.label_rotation_module module
+----------------------------------------------
 
 .. automodule:: label_processing.label_rotation_module
    :members:
    :undoc-members:
    :show-inheritance:
 
-label\_processing.detection\_cropping module
+label\_processing.label_detection_module module
 -----------------------------------------------
 
 .. automodule:: label_processing.label_detection_module
@@ -28,16 +28,16 @@ label\_processing.detection\_cropping module
    :undoc-members:
    :show-inheritance:
 
-label\_processing.tensorflow\_classifier module
------------------------------------------------
+label\_processing.tensorflow_classifier module
+----------------------------------------------
 
 .. automodule:: label_processing.tensorflow_classifier
    :members:
    :undoc-members:
    :show-inheritance:
 
-label\_processing.text\_recognition module
-------------------------------------------
+label\_processing.text_recognition module
+-----------------------------------------
 
 .. automodule:: label_processing.text_recognition
    :members:

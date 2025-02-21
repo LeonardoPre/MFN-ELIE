@@ -4,24 +4,24 @@ label\_evaluation
 Submodules
 ----------
 
-label\_evaluation.accuracy\_classifier module
----------------------------------------------
+label\_evaluation.accuracy_classifier module
+--------------------------------------------
 
 .. automodule:: label_evaluation.accuracy_classifier
    :members:
    :undoc-members:
    :show-inheritance:
 
-label\_evaluation.evaluate\_text module
----------------------------------------
+label\_evaluation.evaluate_text module
+--------------------------------------
 
 .. automodule:: label_evaluation.evaluate_text
    :members:
    :undoc-members:
    :show-inheritance:
 
-label\_evaluation.iou\_scores module
-------------------------------------
+label\_evaluation.iou_scores module
+-----------------------------------
 
 .. automodule:: label_evaluation.iou_scores
    :members:

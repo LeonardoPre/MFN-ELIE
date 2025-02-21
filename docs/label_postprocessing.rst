@@ -4,8 +4,8 @@ label\_postprocessing
 Submodules
 ----------
 
-label\_postprocessing.ocr\_postprocessing module
-------------------------------------------------
+label\_postprocessing.ocr_postprocessing module
+-----------------------------------------------
 
 .. automodule:: label_postprocessing.ocr_postprocessing
    :members:
