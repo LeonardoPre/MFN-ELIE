@@ -110,6 +110,14 @@ Linux:
 ``sudo apt-get install libzbar0``
 
 
+Executing the pipeline with docker compose
+------------------------------------------
+
+in the root dir of the project:
+   - docker compose up --build 
+
+Uses the data dir as a volume currently
+
 Contacts
 --------
 
