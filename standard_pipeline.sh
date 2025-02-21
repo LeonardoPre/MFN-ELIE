@@ -28,7 +28,7 @@ run_command() {
 
 echo "step 1: analysis..."
 
-non_empty_dir="${output_dir}/non_empty"
+non_empty_dir="${output_dir}/not_empty"
 empty_dir="${output_dir}/empty"
 run_command "analysis.py -i $2 -o ${output_dir}" "$outlog"
 
