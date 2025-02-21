@@ -128,39 +128,6 @@ def main():
     """
     start_time = time.time()
     args = parse_arguments()
-<<<<<<< HEAD
-    
-    if not os.path.exists(args.jpg_dir):
-        print(f"Error: The input directory '{args.jpg_dir}' does not exist.")
-        return
-    if not os.path.exists(args.out_dir):
-        print(f"Error: The output directory '{args.out_dir}' does not exist. Creating it now.")
-        os.makedirs(args.out_dir)
-    
-    model_path = get_model_path(args.model)
-    class_names = get_class_names(args.model)
-    
-    if not class_names or not model_path or not os.path.exists(model_path):
-        print("Error: Invalid model selection or model file not found.")
-        return
-    
-    try:
-        # Load model
-        model = label_processing.tensorflow_classifier.get_model(model_path)
-    except Exception as e:
-        print(f"Error loading model: {e}")
-        return
-    
-    try:
-        # Perform classification and save results
-        df = label_processing.tensorflow_classifier.class_prediction(model, class_names, args.jpg_dir, out_dir=args.out_dir)
-        label_processing.tensorflow_classifier.filter_pictures(args.jpg_dir, df, out_dir=args.out_dir)
-    except Exception as e:
-        print(f"Error during classification: {e}")
-        return
-    
-    print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
-=======
     print(args.model)
     #handle model path
     if not args.model_path and args.model:
@@ -190,7 +157,6 @@ def main():
     end_time = time.time()
     duration = end_time - start_time
     print(f"Total time taken: {duration} seconds")
->>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
 
 if __name__ == '__main__':
     main()
