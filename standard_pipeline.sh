@@ -44,9 +44,9 @@ run_command "rotation.py -o ${rotated_dir} -i ${non_empty_dir} -p models/rotatio
 #TODO check if pictures exists in this direcory 
 
 echo "step 3: performing image classification -> nuri/not_nuri..."
-not_nuri_dir="${output_dir}/not_nuri"
+not_nuri_dir="${output_dir}/not_identifier"
 
-run_command "classifiers.py -m 1 -o ${rotated_dir} -j ${rotated_dir}" "$outlog"
+run_command "classifiers.py -m 1 -o ${output_dir} -j ${rotated_dir}" "$outlog"
 
 echo "step 4:  performing image classification -> handwritten/printed..."
 typed_dir="${output_dir}/printed"
