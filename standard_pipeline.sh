@@ -14,6 +14,7 @@ fi
 output_dir="$1"
 mkdir -p "$output_dir"
 outlog="${output_dir}/out.log"
+echo "Logs" > "$outlog"
 errlog="${output_dir}/err.log"
 
 # Function to run a command and log its output
@@ -39,7 +40,7 @@ rotated_dir="${output_dir}/rotated"
 mkdir -p "$rotated_dir"
 # Actual rotation
 pwd
-run_command "rotation.py -o ${rotated_dir} -i ${non_empty_dir}" "$outlog"
+run_command "rotation.py -o ${rotated_dir} -i ${non_empty_dir} -p models/rotation_model.h5" "$outlog"
 #TODO check if pictures exists in this direcory 
 
 echo "step 3: performing image classification -> nuri/not_nuri..."
