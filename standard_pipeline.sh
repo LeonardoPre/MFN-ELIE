@@ -20,7 +20,7 @@ errlog="${output_dir}/err.log"
 run_command() {
   local command="$1"
   local log_file="$2"
-  $command > "$log_file" 2> "$log_file"
+  $command >> "$log_file" 2>> "$log_file"
   if [ $? -ne 0 ]; then
     echo "Error running: $command" > "$log_file"
   fi
