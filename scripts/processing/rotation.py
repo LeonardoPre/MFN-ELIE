@@ -5,7 +5,7 @@ import time
 import warnings
 
 # Import the necessary module from the 'label_processing' module package
-from label_processing.label_rotation_module import predict_angles
+from label_processing.label_rotation import predict_angles
 
 # Suppress warning messages during execution
 warnings.filterwarnings('ignore')
