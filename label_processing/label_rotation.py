@@ -175,7 +175,7 @@ def rotate_images(image_paths: List[str], predicted_angles: List[int], output_im
 
 # ------------------ Main Function to Predict & Rotate ------------------ #
     
-def predict_angles(input_image_dir: str, output_image_dir: str) -> None:
+def predict_angles(input_image_dir: str, output_image_dir: str, model_path: str) -> None:
     """
     Load a trained model, predict angles for input images, and rotate images accordingly.
 
@@ -186,7 +186,6 @@ def predict_angles(input_image_dir: str, output_image_dir: str) -> None:
     Returns:
         None
     """
-    model_path = '../../models/rotation_model.h5'
     if not os.path.exists(model_path):
         print(f"Error: Model file '{model_path}' not found.")
         return
