@@ -2,14 +2,8 @@ import os
 import sys
 import sphinx_rtd_theme
 
-# Ensure Sphinx can find the project files
-sys.path.insert(0, os.path.abspath(".."))
-sys.path.insert(0, os.path.abspath("../label_evaluation"))
-sys.path.insert(0, os.path.abspath("../label_postprocessing"))
-sys.path.insert(0, os.path.abspath("../label_processing"))
-
-# Mock missing dependencies to prevent import errors
-autodoc_mock_imports = ["flask_login", "google.cloud"]
+html_theme = "sphinx_rtd_theme"
+html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 
 # -- Project information -----------------------------------------------------
 project = "ELIE"
@@ -22,40 +16,16 @@ extensions = [
     "sphinx.ext.todo",
     "sphinx.ext.viewcode",
     "sphinx.ext.autodoc",
-    "sphinx.ext.napoleon",  # Enables Google & NumPy-style docstrings
-    "sphinx.ext.githubpages",  # GitHub Pages support
-    "sphinx.ext.mathjax",  # Math support
-    "sphinx.ext.intersphinx",  # External linking support
-    "sphinx_rtd_theme",  # Ensure the extension is loaded
 ]
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
-# -- HTML output configuration -----------------------------------------------
-html_theme = "sphinx_rtd_theme"
-html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
-
-# ✅ Remove `html_style`, use `html_css_files` instead
 html_static_path = ["_static"]
-html_css_files = ["css/theme.css"]
-
-# Ensure static assets like logo are included
 html_logo = os.path.abspath("_static/logo.png")
 
-# -- Options for intersphinx -------------------------------------------------
-intersphinx_mapping = {
-    "python": ("https://docs.python.org/3", None),
-    "sphinx": ("https://www.sphinx-doc.org/en/master/", None),
-}
+# Mock imports for external dependencies
+autodoc_mock_imports = ["google.cloud"]
 
-# ✅ Fix undefined variables for CSS file creation
-css_directory = os.path.abspath("_static/css")
-css_file = os.path.join(css_directory, "theme.css")
-
-if not os.path.exists(css_directory):
-    os.makedirs(css_directory)
-
-if not os.path.exists(css_file):
-    with open(css_file, "w") as f:
-        f.write("/* Custom CSS can be added here */")
+# Ensure the correct module path for autodoc
+sys.path.insert(0, os.path.abspath(".."))

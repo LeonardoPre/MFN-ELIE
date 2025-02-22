@@ -59,11 +59,3 @@ label\_processing.utils module
    :members:
    :undoc-members:
    :show-inheritance:
-
-Module contents
----------------
-
-.. automodule:: label_processing
-   :members:
-   :undoc-members:
-   :show-inheritance:

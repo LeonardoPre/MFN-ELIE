@@ -19,11 +19,3 @@ label\_postprocessing.vocabulary module
    :members:
    :undoc-members:
    :show-inheritance:
-
-Module contents
----------------
-
-.. automodule:: label_postprocessing
-   :members:
-   :undoc-members:
-   :show-inheritance:

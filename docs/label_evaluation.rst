@@ -35,11 +35,3 @@ label\_evaluation.redundancy module
    :members:
    :undoc-members:
    :show-inheritance:
-
-Module contents
----------------
-
-.. automodule:: label_evaluation
-   :members:
-   :undoc-members:
-   :show-inheritance:
