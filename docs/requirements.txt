@@ -9,7 +9,7 @@ sphinxcontrib-jsmath==1.0.1
 sphinxcontrib-qthelp==1.0.6
 sphinxcontrib-serializinghtml==1.1.9
 renku-sphinx-theme==0.4.0
-docutils==0.18.1
+docutils>=0.20,<0.22
 alabaster==0.7.13
 cloud_sptheme
 
