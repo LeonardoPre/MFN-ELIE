@@ -1,5 +1,5 @@
 # Documentation
-sphinx
+sphinx==7.2.6
 sphinx-rtd-theme
 sphinxcontrib-applehelp==1.0.7
 sphinxcontrib-devhelp==1.0.5
