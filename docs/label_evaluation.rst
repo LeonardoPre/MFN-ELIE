@@ -1,20 +1,7 @@
 label\_evaluation 
 =================
 
-Module contents
----------------
-
-.. automodule:: label_evaluation
-   :members:
-   :undoc-members:
-   :show-inheritance:
-   :special-members: __init__
-
-
-Submodules
-----------
-
-label\_evaluation.accuracy_classifier
+label\_evaluation.accuracy\_classifier
 -------------------------------------
 
 .. automodule:: label_evaluation.accuracy_classifier
@@ -22,7 +9,7 @@ label\_evaluation.accuracy_classifier
    :undoc-members:
    :show-inheritance:
 
-label\_evaluation.evaluate_text
+label\_evaluation.evaluate\_text
 -------------------------------
 
 .. automodule:: label_evaluation.evaluate_text
@@ -30,7 +17,7 @@ label\_evaluation.evaluate_text
    :undoc-members:
    :show-inheritance:
 
-label\_evaluation.iou_scores
+label\_evaluation.iou\_scores
 ----------------------------
 
 .. automodule:: label_evaluation.iou_scores

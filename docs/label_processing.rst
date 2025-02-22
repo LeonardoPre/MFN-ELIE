@@ -1,19 +1,7 @@
 label\_processing
 =================
 
-Module contents
----------------
-
-.. automodule:: label_processing
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-
-Submodules
-----------
-
-label_processing.detect_empty_labels
+label_processing.detect\_empty_labels
 ------------------------------------
 
 .. automodule:: label_processing.detect_empty_labels
@@ -21,7 +9,7 @@ label_processing.detect_empty_labels
    :undoc-members:
    :show-inheritance:
 
-label\_processing.label_rotation
+label\_processing.label\_rotation
 --------------------------------
 
 .. automodule:: label_processing.label_rotation
@@ -29,7 +17,7 @@ label\_processing.label_rotation
    :undoc-members:
    :show-inheritance:
 
-label\_processing.label_detection
+label\_processing.label\_detection
 ---------------------------------
 
 .. automodule:: label_processing.label_detection
@@ -37,7 +25,7 @@ label\_processing.label_detection
    :undoc-members:
    :show-inheritance:
 
-label\_processing.tensorflow_classifier
+label\_processing.tensorflow\_classifier
 ---------------------------------------
 
 .. automodule:: label_processing.tensorflow_classifier
@@ -45,7 +33,7 @@ label\_processing.tensorflow_classifier
    :undoc-members:
    :show-inheritance:
 
-label\_processing.text_recognition
+label\_processing.text\_recognition
 ----------------------------------
 
 .. automodule:: label_processing.text_recognition
@@ -61,7 +49,7 @@ label\_processing.utils
    :undoc-members:
    :show-inheritance:
 
-label\_processing.ocr_vision
+label\_processing.ocr\_vision
 ----------------------------
 
 .. automodule:: label_processing.ocr_vision

@@ -1,19 +1,7 @@
 label\_postprocessing
 =====================
 
-Module contents
----------------
-
-.. automodule:: label_postprocessing
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-
-Submodules
-----------
-
-label\_postprocessing.ocr_postprocessing
+label\_postprocessing.ocr\_postprocessing
 ----------------------------------------
 
 .. automodule:: label_postprocessing.ocr_postprocessing
