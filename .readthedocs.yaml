@@ -3,22 +3,20 @@
 
 version: 2
 
-python:
-  install:
-    - requirements: docs/requirements.txt
-
-# Set the OS, Python version and other tools you might need
 build:
   os: ubuntu-22.04
   tools:
     python: "3.10"
 
-# Build documentation in the "docs/" directory with Sphinx
+python:
+  install:
+    - requirements: docs/requirements.txt
+    - pip:
+        - sphinx-rtd-theme
+
 sphinx:
-  builder: html
   configuration: docs/conf.py
 
-# Optionally build your docs in additional formats such as PDF and ePub
 formats:
   - pdf
   - epub
