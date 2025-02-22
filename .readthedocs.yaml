@@ -10,9 +10,7 @@ build:
 
 python:
   install:
-    - requirements: docs/requirements.txt
-    - pip:
-        - sphinx-rtd-theme
+    - requirements: docs/requirements.txt  # Ensure this file exists
 
 sphinx:
   configuration: docs/conf.py
