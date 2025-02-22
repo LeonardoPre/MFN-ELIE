@@ -4,6 +4,8 @@
 
 import os
 import sys
+import sphinx_rtd_theme  # Ensure this is imported
+
 sys.path.insert(0, os.path.abspath(".."))
 
 autodoc_mock_imports = ["numpy", "pandas"]
