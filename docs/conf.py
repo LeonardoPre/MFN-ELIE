@@ -38,10 +38,6 @@ extensions = [
 html_theme = "sphinx_rtd_theme"
 html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 
-html_context = {
-    "style": "css/theme.css",  # Force the style variable
-}
-
 # Force autodoc to include all members
 autodoc_default_options = {
     "members": True,
