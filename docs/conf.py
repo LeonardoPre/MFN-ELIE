@@ -6,9 +6,12 @@ import os
 import sys
 import sphinx_rtd_theme  # Ensure this is imported
 
-sys.path.insert(0, os.path.abspath(".."))
+sys.path.insert(0, os.path.abspath("../label_evaluation"))
+sys.path.insert(0, os.path.abspath("../label_postprocessing"))
+sys.path.insert(0, os.path.abspath("../label_processing"))
 
-autodoc_mock_imports = ["numpy", "pandas"]
+# Mock missing dependencies to prevent import errors
+autodoc_mock_imports = ["flask_login", "plotly", "numpy", "pandas"]
 html_theme = "sphinx_rtd_theme"
 
 # -- Project information -----------------------------------------------------
