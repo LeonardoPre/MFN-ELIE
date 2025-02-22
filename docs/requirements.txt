@@ -1,6 +1,6 @@
-# Sphinx Documentation
-sphinx
-sphinx-rtd-theme
+# Documentation
+sphinx==7.4.7
+sphinx-rtd-theme==0.5.1
 sphinxcontrib-applehelp==1.0.7
 sphinxcontrib-devhelp==1.0.5
 sphinxcontrib-htmlhelp==2.0.4
@@ -14,24 +14,43 @@ alabaster==0.7.13
 cloud_sptheme
 
 # Data Science & Processing
-pandas
-numpy
+pandas==2.2.1
+numpy==1.26.4
+scikit-learn==1.4.1.post1
+
+# Visualization
+matplotlib==3.8.4
+seaborn==0.13.2
+plotly==5.20.0
+plotly-express==0.4.1
+kaleido==0.2.1
 
 # Image Processing & OCR
-Pillow
-opencv-python
+Pillow==10.3.0
+opencv-python==4.9.0.80
 scikit-image
-deskew
-pytesseract
-detecto
+deskew==1.5.1
+pytesseract==0.3.10
+tesseract==0.1.3
+detecto==1.2.2
 
 # Machine Learning & Deep Learning
-torch
-tensorflow
-keras
+torch==2.2.2
+torchvision==0.17.2
+tensorflow==2.15.0
+keras==2.15.0
+
+# Text Processing & NLP
+nltk==3.8.1
+regex==2023.12.25
+jiwer==3.0.3
+editdistance
 
 # Google Cloud Services
-google-cloud-vision
+google-cloud-vision==3.7.2
 google-auth
 google-auth-oauthlib
 google-auth-httplib2
+
+# Character Error Rate
+cer==1.2.0

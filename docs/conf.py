@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.abspath("../label_postprocessing"))
 sys.path.insert(0, os.path.abspath("../label_processing"))
 
 # Mock missing dependencies to prevent import errors
-autodoc_mock_imports = ["flask_login", "plotly", "numpy", "pandas", "google.cloud"]
+autodoc_mock_imports = ["flask_login", "google.cloud"]
 
 # -- Project information -----------------------------------------------------
 project = "ELIE"
@@ -23,6 +23,9 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.autodoc",
     "sphinx.ext.napoleon",  # Enables Google & NumPy-style docstrings
+    "sphinx.ext.githubpages",  # GitHub Pages support
+    "sphinx.ext.mathjax",  # Math support
+    "sphinx.ext.intersphinx",  # External linking support
 ]
 
 templates_path = ["_templates"]
@@ -30,7 +33,6 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 # -- Options for HTML output -------------------------------------------------
 html_theme = "sphinx_rtd_theme"
-html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 
 # Force autodoc to include all members
 autodoc_default_options = {
