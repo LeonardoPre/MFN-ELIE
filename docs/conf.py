@@ -36,18 +36,11 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 html_theme = "sphinx_rtd_theme"
 html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 
-# Fix for "style is undefined" error
-html_style = "css/theme.css"
-
-# Force autodoc to include all members
-autodoc_default_options = {
-    "members": True,
-    "undoc-members": True,
-    "show-inheritance": True,
-}
+# ✅ Remove `html_style`, use `html_css_files` instead
+html_static_path = ["_static"]
+html_css_files = ["css/theme.css"]
 
 # Ensure static assets like logo are included
-html_static_path = ["_static"]
 html_logo = os.path.abspath("_static/logo.png")
 
 # -- Options for intersphinx -------------------------------------------------
@@ -56,7 +49,7 @@ intersphinx_mapping = {
     "sphinx": ("https://www.sphinx-doc.org/en/master/", None),
 }
 
-# Ensure _static/css/theme.css exists
+# ✅ Fix undefined variables for CSS file creation
 css_directory = os.path.abspath("_static/css")
 css_file = os.path.join(css_directory, "theme.css")
 
