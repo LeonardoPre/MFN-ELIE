@@ -8,6 +8,7 @@ Module contents
    :members:
    :undoc-members:
    :show-inheritance:
+   :special-members: __init__
 
 
 Submodules
@@ -29,8 +30,8 @@ label\_evaluation.evaluate_text
    :undoc-members:
    :show-inheritance:
 
-label\_evaluation.iou_scores module
------------------------------------
+label\_evaluation.iou_scores
+----------------------------
 
 .. automodule:: label_evaluation.iou_scores
    :members:
