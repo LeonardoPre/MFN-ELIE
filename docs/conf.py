@@ -1,18 +1,15 @@
-# Configuration file for the Sphinx documentation builder.
-# For the full list of built-in configuration values, see:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
-
 import os
 import sys
-import sphinx_rtd_theme  # Ensure this is imported
+import sphinx_rtd_theme
 
+# Ensure Sphinx can find the project files
+sys.path.insert(0, os.path.abspath(".."))
 sys.path.insert(0, os.path.abspath("../label_evaluation"))
 sys.path.insert(0, os.path.abspath("../label_postprocessing"))
 sys.path.insert(0, os.path.abspath("../label_processing"))
 
 # Mock missing dependencies to prevent import errors
-autodoc_mock_imports = ["flask_login", "plotly", "numpy", "pandas"]
-html_theme = "sphinx_rtd_theme"
+autodoc_mock_imports = ["flask_login", "plotly", "numpy", "pandas", "google.cloud"]
 
 # -- Project information -----------------------------------------------------
 project = "ELIE"
@@ -25,20 +22,23 @@ extensions = [
     "sphinx.ext.todo",
     "sphinx.ext.viewcode",
     "sphinx.ext.autodoc",
+    "sphinx.ext.napoleon",  # Enables Google & NumPy-style docstrings
 ]
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
-html_static_path = ["_static"]
-html_logo = os.path.abspath("_static/logo.png")
-
 # -- Options for HTML output -------------------------------------------------
 html_theme = "sphinx_rtd_theme"
 html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
 
-# Mock imports for external dependencies
-autodoc_mock_imports = ["google.cloud"]
+# Force autodoc to include all members
+autodoc_default_options = {
+    "members": True,
+    "undoc-members": True,
+    "show-inheritance": True,
+}
 
-# Ensure the correct module path for autodoc
-sys.path.insert(0, os.path.abspath(".."))
+# Ensure static assets like logo are included
+html_static_path = ["_static"]
+html_logo = os.path.abspath("_static/logo.png")
