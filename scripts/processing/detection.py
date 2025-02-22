@@ -11,8 +11,8 @@ from pathlib import Path
 warnings.filterwarnings('ignore')
 
 # Import the necessary module from the 'label_processing' module package
-import label_processing.label_detection_module as scrop
-from label_processing.label_detection_module import create_crops
+import label_processing.label_detection as scrop
+from label_processing.label_detection import create_crops
 
 # Constants
 THRESHOLD = 0.8
