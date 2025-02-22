@@ -1,3 +1,4 @@
+# Sphinx Documentation
 sphinx
 sphinx-rtd-theme
 sphinxcontrib-applehelp==1.0.7
@@ -11,6 +12,26 @@ renku-sphinx-theme==0.4.0
 docutils==0.18.1
 alabaster==0.7.13
 cloud_sptheme
+
+# Data Science & Processing
 pandas
-plotly
 numpy
+
+# Image Processing & OCR
+Pillow
+opencv-python
+scikit-image
+deskew
+pytesseract
+detecto
+
+# Machine Learning & Deep Learning
+torch
+tensorflow
+keras
+
+# Google Cloud Services
+google-cloud-vision
+google-auth
+google-auth-oauthlib
+google-auth-httplib2

@@ -1,11 +1,6 @@
 cer==1.2.0
-cloud-sptheme==1.10.1.post20200504175005
 deskew==1.5.1
 detecto==1.2.2
-<<<<<<< HEAD
-gensim==4.3.3
-=======
->>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
 google-cloud-vision==3.7.2
 jiwer==3.0.3
 kaleido==0.2.1
