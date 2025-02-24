@@ -135,12 +135,21 @@ def prediction_parallel(jpg_dir: Union[str, Path], predictor: PredictLabel,
         jpg_dir = Path(jpg_dir)
 
     file_names: list[Path] = list(jpg_dir.glob("*.jpg"))
+
+    # Validate each image before processing
+    valid_files = []
+    for file in file_names:
+        image = cv2.imread(str(file))
+        if image is None:
+            print(f"Skipping corrupted image: {file}")
+        else:
+            valid_files.append(file)
+
     mp.set_start_method('spawn', force=True)
     with mp.Pool(n_processes) as executor:
-        results = executor.map(predictor.class_prediction, file_names)
+        results = executor.map(predictor.class_prediction, valid_files)
 
     final_results = []
-    # merge list of lists to single list
     map(final_results.extend, results)
     return pd.concat(results, ignore_index=True)
 
@@ -219,16 +228,26 @@ def create_crops(jpg_dir: Path, dataframe: pd.DataFrame,
     path.mkdir(parents=True, exist_ok=True)
     
     for filepath in glob.glob(os.path.join(dir_path, '*.jpg')):
-        filename = os.path.basename(filepath)
-        match = dataframe[dataframe.filename == filename]
-        image_raw = cv2.imread(filepath)
-        label_id = Path(filename).stem
-        label_occ = []
-        for _, row in match.iterrows():
-            occ = label_occ.count(label_id) + 1
-            filename = f"{label_id}_{occ}.jpg"
-            coordinates = {'xmin': int(row.xmin), 'ymin': int(row.ymin),
-                           'xmax': int(row.xmax), 'ymax': int(row.ymax)}
-            crop_picture(image_raw, path, filename, **coordinates)
-            label_occ.append(label_id)
+        if not os.path.exists(filepath):
+            print(f"File cannot be found : {filepath}")
+            continue
+
+    filename = os.path.basename(filepath)
+    match = dataframe[dataframe.filename == filename]
+
+    image_raw = cv2.imread(filepath)
+    if image_raw is None:
+        print(f"Error : Impossible to read the image {filepath}. Corrupted file ?")
+
+    label_id = Path(filename).stem
+    label_occ = []
+    for _, row in match.iterrows():
+        occ = label_occ.count(label_id) + 1
+        new_filename = f"{label_id}_{occ}.jpg"
+        coordinates = {'xmin': int(row.xmin), 'ymin': int(row.ymin),
+                       'xmax': int(row.xmax), 'ymax': int(row.ymax)}
+        crop_picture(image_raw, path, new_filename, **coordinates)
+        label_occ.append(label_id)
+
+
     print(f"\nThe images have been successfully saved in {path}")

@@ -91,49 +91,47 @@ def main():
     start_time = time.perf_counter()
     args = parse_arguments()
 
-    # Get model
     script_dir = os.path.dirname(__file__)
-    model_path = "../../models/label_detection_model.pth"
-    model_path = os.path.join(script_dir, model_path)
-    #model_path = "/home/leonardopreuss/Projects/mfnb_label_pipeline/python-label_processing_private/old/models/model_labels_box.pth"
-
+    model_path = os.path.join(script_dir, "../../models/label_detection_model.pth")
     jpg_dir = Path(args.jpg_dir)
     out_dir = args.out_dir
     classes = ["label"]
-    
+
     if not validate_paths(jpg_dir, out_dir, MODEL_PATH):
         return
-    
+
     try:
         predictor = scrop.PredictLabel(MODEL_PATH, classes)
     except Exception as e:
         print(f"Error initializing model: {e}")
         return
-    
+
     try:
-        # Model Predictions
         df = scrop.prediction_parallel(jpg_dir, predictor, PROCESSES)
     except Exception as e:
         print(f"Error during prediction: {e}")
         return
-    
+
+    if df.empty:
+        print("No valid predictions were generated. Skipping further processing.")
+        return
+
     try:
-        # Filter model predictions and save CSV
         df = scrop.clean_predictions(jpg_dir, df, THRESHOLD, out_dir=out_dir)
     except Exception as e:
         print(f"Error cleaning predictions: {e}")
         return
-    
+
     print(f"Processing finished in {round(time.perf_counter() - start_time, 2)} seconds")
-    
+
     try:
-        # Cropping
         create_crops(jpg_dir, df, out_dir=out_dir)
     except Exception as e:
         print(f"Error during cropping: {e}")
         return
-    
+
     print(f"Finished in {round(time.perf_counter() - start_time, 2)} seconds")
+
 
 if __name__ == '__main__':
     main()
