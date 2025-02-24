@@ -19,7 +19,7 @@ def parse_arguments() -> argparse.Namespace:
     Returns:
         argparse.Namespace: Parsed command-line arguments.
     """
-    usage = 'classifiers.py [-h] [-m <model number>/-p <path to model> -c <path to classes>] -j <path to jpgs> -o <path to outputs>'
+    usage = 'classifiers.py [-h] -m <model number> -j <path to jpgs> -o <path to outputs>'
     
     # Define command-line arguments and their descriptions
     parser = argparse.ArgumentParser(
@@ -47,12 +47,6 @@ def parse_arguments() -> argparse.Namespace:
         '-p', '--model_path',
         type=str,
         help=("Provide a path to the selected model file, instead of the default models.")
-    )
-
-    parser.add_argument(
-        '-c', '--classes_path',
-        type=str,
-        help=("Provide a class names file path, that corresponds to the selected model.")
     )
 
     parser.add_argument(
