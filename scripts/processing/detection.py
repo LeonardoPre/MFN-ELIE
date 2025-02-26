@@ -17,8 +17,6 @@ from label_processing.label_detection import create_crops
 # Constants
 THRESHOLD = 0.8
 PROCESSES = 12
-MODEL_PATH = "../../models/label_detection_model.pth"
-
 
 def parse_arguments() -> argparse.Namespace:
     """
@@ -92,7 +90,7 @@ def main():
     args = parse_arguments()
 
     script_dir = os.path.dirname(__file__)
-    model_path = os.path.join(script_dir, "../../models/label_detection_model.pth")
+    MODEL_PATH = os.path.join(script_dir, "../../models/label_detection_model.pth")
     jpg_dir = Path(args.jpg_dir)
     out_dir = args.out_dir
     classes = ["label"]
