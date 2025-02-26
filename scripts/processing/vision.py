@@ -31,7 +31,7 @@ def parse_arguments() -> argparse.Namespace:
         argparse.Namespace: Parsed command-line arguments, including input directories,
         credentials file, output directory, and verbosity flag.
     """
-    usage = 'vision.py [-h] [-np] -d <crop dir> -c <credentials> -o <output dir> -v'
+    usage = 'vision.py [-h] [-np] -d <crop dir> -c <credentials> -o <output dir> -v <verbose>'
 
     parser = argparse.ArgumentParser(
         description="Execute the vision.py module.",
