@@ -1,0 +1,5 @@
+torch
+opencv-python
+detecto
+pandas
+numpy

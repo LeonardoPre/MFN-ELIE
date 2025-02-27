@@ -11,7 +11,6 @@ from typing import Union
 from pathlib import Path
 from pathlib import Path
 from detecto.core import Model
-import label_processing.utils
 
 
 #---------------------Image Segmentation---------------------#

@@ -1,9 +1,6 @@
 version: '3'
 
 services:
-
-  
-
   empty_not_empty_classifier:
     stdin_open: true # docker run -i
     tty: true        # docker run -t
