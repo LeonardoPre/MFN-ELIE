@@ -27,7 +27,7 @@ services:
     command:
       python3 classifiers.py -p label_classifier_nuri_not_nuri -c classes/nuri_classes.txt -j data/not_empty -o data/
     depends_on:
-      rotator:
+      empty_not_empty_classifier:
         condition: service_completed_successfully
 
   handwriten_printed_classifier:

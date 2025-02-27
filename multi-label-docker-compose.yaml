@@ -90,7 +90,7 @@ services:
     command:
       python3 tesseract.py -d data/rotated -o data/
     depends_on:
-      rotator:  
+      empty_not_empty_classifier:  
         condition: service_completed_successfully
 
   postprocessing:
