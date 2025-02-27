@@ -9,4 +9,4 @@ test_utils:
     - python -m unittest discover unit_tests/label_processing_tests/
   rules:
     - changes:
-    - ./label_processing/*.py
+      - ./label_processing/*.py
