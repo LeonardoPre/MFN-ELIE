@@ -76,7 +76,7 @@ services:
     command:
       python3 tesseract.py -d data/rotated -o data/
     depends_on:
-      rotation:  
+      rotator:  
         condition: service_completed_successfully
 
   postprocessing:
