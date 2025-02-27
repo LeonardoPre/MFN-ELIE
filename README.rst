@@ -115,11 +115,16 @@ Executing the pipeline with docker compose
 In the pipelines directory there are dockerfiles for creating docker images for every script. 
 The docker compose file in the root directory runs all of the dockerfiles sequentially with a shared volume.
 
-To run the pipeline using docker compose in the root dir of the project:
+Multi label docker compose runs all the modules. However, single label runs all the modules except label detection.
 
-``docker compose up --build`` 
+To run the pipelines using docker compose in the root directory of the project:
 
-Uses the data dir as a volume currently
+With Linux: ``docker compose -f <docker compose yaml file> up --build``
+
+With Mac OS: ``docker-compose -f <docker compose yaml file> up --build``
+
+Uses the data directory as a volume currently.
+
 
 Contacts
 --------
