@@ -147,19 +147,6 @@ def load_dataframe(filepath_csv: str) -> pd.DataFrame:
     dataframe = pd.read_csv(filepath_csv)
     return dataframe
 
-def load_jpg(filepath: str) -> np.ndarray:
-    """
-    Loads the jpg files using the opencv module.
-
-    Args:
-        filepath (str): path to jpg files
-
-    Returns:
-        Mat (numpy.typing.NDArray): cv2 image object
-    """
-    jpg = cv2.imread(filepath)
-    return jpg
-
 def load_json(file: str) -> json:
     """
     Load JSON data from a file and deserialize it.
