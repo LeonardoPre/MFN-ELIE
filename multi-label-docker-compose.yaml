@@ -28,22 +28,6 @@ services:
     command:
       python3 analysis.py -o data/ -i data/cropped_pictures
 
-  rotator:
-    stdin_open: true # docker run -i
-    tty: true        # docker run -t
-    image: 
-      rotation
-    build: 
-      context: .
-      dockerfile: pipelines/rotatotion.dockerfile
-    volumes:
-      - ./data:/app/data
-    command: 
-      python3 rotation.py -p rotation_model.h5 -i data/cropped_pictures -o data/
-    depends_on:
-      empty_not_empty_classifier:
-        condition: service_completed_successfully
-    
   nuri_notnuri_classifier:
     stdin_open: true # docker run -i
     tty: true        # docker run -t
@@ -55,10 +39,12 @@ services:
     volumes:
       - ./data:/app/data
     command:
-      python3 classifiers.py -p label_classifier_nuri_not_nuri -c classes/nuri_classes.txt -j data/rotated -o data/
+      python3 classifiers.py -p label_classifier_nuri_not_nuri -c classes/nuri_classes.txt -j data/not_empty -o data/
     depends_on:
       rotator:
         condition: service_completed_successfully
+
+
 
   handwriten_printed_classifier:
     stdin_open: true # docker run -i
@@ -75,7 +61,22 @@ services:
     depends_on:
       nuri_notnuri_classifier:
         condition: service_completed_successfully
-  
+
+  rotator:
+      stdin_open: true # docker run -i
+      tty: true        # docker run -t
+      image: 
+        rotation
+      build: 
+        context: .
+        dockerfile: pipelines/rotatotion.dockerfile
+      volumes:
+        - ./data:/app/data
+      command: 
+        python3 rotation.py -p rotation_model.h5 -i data/printed -o data/
+      depends_on:
+        handwriten_printed_classifier:
+          condition: service_completed_successfully
 
   tesseract:
     stdin_open: true # docker run -i
@@ -89,11 +90,11 @@ services:
       - ./data:/app/data
     
     command:
-      python3 tesseract.py -d data/printed -o data/
+      python3 tesseract.py -d data/rotated -o data/
     depends_on:
-      handwriten_printed_classifier:  
+      rotation:  
         condition: service_completed_successfully
-  
+
   postprocessing:
     stdin_open: true # docker run -i
     tty: true        # docker run -t
