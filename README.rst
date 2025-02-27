@@ -112,9 +112,12 @@ Linux:
 
 Executing the pipeline with docker compose
 ------------------------------------------
+In the pipelines directory there are dockerfiles for creating docker images for every script. 
+The docker compose file in the root directory runs all of the dockerfiles sequentially with a shared volume.
 
-in the root dir of the project:
-   - docker compose up --build 
+To run the pipeline using docker compose in the root dir of the project:
+
+``docker compose up --build`` 
 
 Uses the data dir as a volume currently
 
