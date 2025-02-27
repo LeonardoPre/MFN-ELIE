@@ -2,6 +2,21 @@ version: '3'
 
 services:
 
+  
+
+  empty_not_empty_classifier:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    image: 
+      classification
+    build: 
+      context: .
+      dockerfile: pipelines/empty_labels.dockerfile
+    volumes:
+      - ./data:/app/data
+    command:
+      python3 analysis.py -o data/ -i data/cropped_pictures
+
   rotator:
     stdin_open: true # docker run -i
     tty: true        # docker run -t
@@ -14,6 +29,9 @@ services:
       - ./data:/app/data
     command: 
       python3 rotation.py -p rotation_model.h5 -i data/cropped_pictures -o data/
+    depends_on:
+      empty_not_empty_classifier:
+        condition: service_completed_successfully
     
 
 
