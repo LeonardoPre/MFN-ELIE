@@ -116,10 +116,12 @@ The root directory contains Dockerfiles for building images of each script.
 A Docker Compose file in the root directory orchestrates these images, running them sequentially with a shared volume.
 
 There are two Docker Compose configurations available:
+
 - **Multi-label**: Runs all modules.
 - **Single-label**: Runs all modules except label detection.
 
 **How to Run**
+
 Navigate to the project's root directory and use the following command:
 
 Linux: ``docker compose -f <docker compose yaml file> up --build``
