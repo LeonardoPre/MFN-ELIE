@@ -110,20 +110,23 @@ Linux:
 ``sudo apt-get install libzbar0``
 
 
-Executing the pipeline with docker compose
+Executing the pipeline with Docker Compose
 ------------------------------------------
-In the pipelines directory there are dockerfiles for creating docker images for every script. 
-The docker compose file in the root directory runs all of the dockerfiles sequentially with a shared volume.
+The root directory contains Dockerfiles for building images of each script. 
+A Docker Compose file in the root directory orchestrates these images, running them sequentially with a shared volume.
 
-Multi label docker compose runs all the modules. However, single label runs all the modules except label detection.
+There are two Docker Compose configurations available:
+- **Multi-label**: Runs all modules.
+- **Single-label**: Runs all modules except label detection.
 
-To run the pipelines using docker compose in the root directory of the project:
+**How to Run**
+Navigate to the project's root directory and use the following command:
 
-With Linux: ``docker compose -f <docker compose yaml file> up --build``
+Linux: ``docker compose -f <docker compose yaml file> up --build``
 
-With Mac OS: ``docker-compose -f <docker compose yaml file> up --build``
+MacOS: ``docker-compose -f <docker compose yaml file> up --build``
 
-Uses the data directory as a volume currently.
+Currently, the data directory is used as a shared volume.
 
 
 Contacts
