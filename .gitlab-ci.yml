@@ -19,15 +19,24 @@ unit_tests_mac:
   script:
     - pip install --upgrade pip
     - pip install --no-cache-dir -r requirements.txt
+    - |
+      echo "Current directory: $(pwd)"
+      ls -R   # List all files and directories to debug paths
     - MODIFIED_FILES=$(git diff --name-only HEAD^ HEAD | grep -E '^label_processing/[^/]+\.py$')
     - |
       if [ -n "$MODIFIED_FILES" ]; then
-        TEST_DIRS=$(echo "$MODIFIED_FILES" | sed 's|label_processing|unit_tests/label_processing_tests|' | sed 's/\.py$//')
-        python -m unittest discover -s $TEST_DIRS -p "*_test.py"
+        # Map modified files to their corresponding test files
+        TEST_FILES=$(echo "$MODIFIED_FILES" | sed 's|label_processing|unit_tests/label_processing_tests|' | sed 's/\.py$/_test.py/')
+        
+        # Print the mapped test files
+        echo "Test files to run: $TEST_FILES"
+
+        # Run tests only for the modified files
+        python -m unittest discover -s unit_tests/label_processing_tests -p "*.py"
+
       else
         echo "No relevant files changed. Skipping tests."
       fi
   rules:
     - changes:
         - label_processing/*.py
-

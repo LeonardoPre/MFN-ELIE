@@ -59,7 +59,6 @@ class ImageProcessor():
         self.filename = self.path.name
         self.blocksize: Optional[int] = blocksize
         self.c_value: Optional[int] = c_value
-        #preprocessing parameters
     
     @property 
     def blocksize(self) -> int:
