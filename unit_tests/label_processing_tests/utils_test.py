@@ -1,5 +1,5 @@
-# Import third-party libraries
 import unittest
+import tempfile
 from pathlib import Path
 
 # Import the necessary module from the 'label_processing' module package
@@ -19,12 +19,22 @@ class TestUtils(unittest.TestCase):
 
         This test checks if the check_dir function correctly handles directories with and without JPG files.
         """
-        dir_with_jpgs = Path("../testdata/not_empty")
-        dir_without = Path("../testdata/output")
+        with tempfile.TemporaryDirectory() as tempdir:
+            # Create a directory with a jpg file for testing
+            dir_with_jpgs = Path(tempdir) / "not_empty"
+            dir_with_jpgs.mkdir(parents=True, exist_ok=True)
+            (dir_with_jpgs / "image.jpg").touch()
 
-        # Should not raise an error
-        self.assertIsNone(check_dir(dir_with_jpgs))
-        self.assertIsNone(check_dir(dir_without))  # Change from assertRaises to assertIsNone
+            # Create an empty directory for testing
+            dir_without = Path(tempdir) / "output"
+            dir_without.mkdir(parents=True, exist_ok=True)
+
+            # Test directory with jpg file, should not raise an error
+            self.assertIsNone(check_dir(dir_with_jpgs))
+
+            # Test empty directory, should raise FileNotFoundError
+            with self.assertRaises(FileNotFoundError):
+                check_dir(dir_without)
     
     def test_generate_filename(self):
         """
@@ -32,13 +42,13 @@ class TestUtils(unittest.TestCase):
 
         This test checks if the generate_filename function correctly generates filenames for files and directories.
         """
-        mock_path_file = "../testdata/cropped_pictures/CASENT0179609_L_label_typed_1.jpg"
+        mock_path_file = "../testdata/cropped_pictures/coll.mfn-berlin.de_u_1a8b13__Crambidae_sp_label_typed_1_printed.jpg"
         mock_path_dir = "../testdata/output"
         extension = ".jpg"
         appendix = "_test"
         filename_file  = generate_filename(mock_path_file, appendix, extension)
         filename_dir  = generate_filename(mock_path_dir, appendix, extension)
-        self.assertEqual(filename_file, "CASENT0179609_L_label_typed_1_test.jpg")
+        self.assertEqual(filename_file, "coll.mfn-berlin.de_u_1a8b13__Crambidae_sp_label_typed_1_printed_test.jpg")
         self.assertEqual(filename_dir, "output_test.jpg")
 
     def test_check_text(self):
@@ -71,5 +81,6 @@ class TestUtils(unittest.TestCase):
                            "text": "Somewhere in Kasachstan"}
         replaced = replace_nuri(no_nuri_transcript)
         self.assertEqual(replaced["text"], no_nuri_transcript["text"])
-        
-    
+
+if __name__ == '__main__':
+    unittest.main()

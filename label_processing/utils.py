@@ -95,7 +95,6 @@ def check_text(transcript: str) -> str:
     Returns:
         str: Boolean
     """
-    # Search for NURI patterns in "text"
     pattern = re.compile(PATTERN)
     match = pattern.search(transcript)
     return True if match else False
