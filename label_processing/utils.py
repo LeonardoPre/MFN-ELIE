@@ -5,6 +5,7 @@ import json
 import pandas as pd
 from typing import Optional
 import numpy as np
+import cv2
 
 # Constants
 PATTERN = r"/u/|http|u/|coll|mfn|/u|URI"
@@ -23,19 +24,21 @@ def check_dir(dir) -> None:
     Raises:
         FileNotFoundError: raised if no jpg files are found in directory
     """
+    if not os.path.exists(dir):
+        raise FileNotFoundError(f"The directory {dir} does not exist.")
+    
     if not any(file_name.endswith('.jpg') for file_name in os.listdir(dir)):
         raise FileNotFoundError((f"The directory {dir} does not contain "
                                  "any jpg-files. You might have chosen the wrong"
-                                 "directory?")) 
-        
+                                 " directory?")) 
+
 
 #---------------------New Filename Preprocessed Images---------------------#
-
 
 def generate_filename(original_path: str, appendix: str,
                       extension: Optional[str] = None) -> str:
     """
-    Gets the path to a file or dictionary as an input and returns it with an 
+    Gets the path to a file or directory as an input and returns it with an 
     appendix added to the end.   
 
     Args:
@@ -66,7 +69,6 @@ def generate_filename(original_path: str, appendix: str,
 
 #---------------------Save JSON---------------------#
 
-
 def save_json(data: list[dict[str,str]], filename: str, path: str) -> None:
     """
     Saves a json file with human readable format.
@@ -80,10 +82,9 @@ def save_json(data: list[dict[str,str]], filename: str, path: str) -> None:
     with open(filepath, "w", encoding = 'utf8') as f:
             json.dump(data, f, ensure_ascii=False, indent=4,
                       separators=(',', ': '))
-        
-        
-#---------------------Check and correct NURIs---------------------#
 
+
+#---------------------Check and correct NURIs---------------------#
 
 def check_text(transcript: str) -> str:
     """
@@ -130,6 +131,46 @@ def replace_nuri(transcript: dict[str, str]) -> dict[str, str]:
         pass
 
     return transcript
+
+
+#---------------------Image Processing (QR Code Detection)---------------------#
+
+def process_qr_code(image_path: str):
+    """
+    Process an image and attempt to detect a QR code. 
+
+    Args:
+        image_path (str): The path to the image to process.
+
+    Returns:
+        str: Decoded information from the QR code.
+
+    Raises:
+        FileNotFoundError: Raised if the image file is not found.
+        ValueError: Raised if the image cannot be loaded or QR code is not detected.
+    """
+    # Check if the image exists
+    if not os.path.exists(image_path):
+        raise FileNotFoundError(f"Image file not found: {image_path}")
+
+    # Load the image
+    img = cv2.imread(image_path)
+
+    # Ensure the image loaded correctly
+    if img is None:
+        raise ValueError(f"Failed to load image: {image_path}")
+
+    # Detect and decode the QR code
+    detector = cv2.QRCodeDetector()
+    retval, decoded_info, points, straight_qrcode = detector(img)
+
+    if not retval:
+        raise ValueError("Failed to detect QR code in the image.")
+
+    return decoded_info
+
+
+#---------------------Load Data Functions---------------------#
 
 def load_dataframe(filepath_csv: str) -> pd.DataFrame:
     """

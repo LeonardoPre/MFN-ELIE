@@ -1,6 +1,8 @@
 import unittest
 import tempfile
 from pathlib import Path
+import cv2
+import os
 
 # Import the necessary module from the 'label_processing' module package
 from label_processing.utils import * 
@@ -81,6 +83,49 @@ class TestUtils(unittest.TestCase):
                            "text": "Somewhere in Kasachstan"}
         replaced = replace_nuri(no_nuri_transcript)
         self.assertEqual(replaced["text"], no_nuri_transcript["text"])
+
+    def test_process_qr_code_success(self):
+        """
+        Test the process_qr_code function when a valid QR code is detected.
+        """
+        with tempfile.NamedTemporaryFile(delete=False) as temp_img_file:
+            temp_img_path = temp_img_file.name
+            # Create a simple black image
+            img = np.zeros((500, 500, 3), dtype=np.uint8)
+            # QR code parameters
+            qr = cv2.QRCodeDetector()
+            # Create a simple QR code with 'Test QR'
+            qr_code = qr.encode("Test QR")
+            img = cv2.putText(img, "Test QR", (150, 250), cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
+            cv2.imwrite(temp_img_path, img)
+
+            # Test QR code detection
+            result = process_qr_code(temp_img_path)
+            self.assertEqual(result, "Test QR")
+            os.remove(temp_img_path)
+
+    def test_process_qr_code_fail(self):
+        """
+        Test the process_qr_code function when no QR code is detected.
+        """
+        with tempfile.NamedTemporaryFile(delete=False) as temp_img_file:
+            temp_img_path = temp_img_file.name
+            # Create a simple black image (no QR code)
+            img = np.zeros((500, 500, 3), dtype=np.uint8)
+            cv2.imwrite(temp_img_path, img)
+
+            # Test QR code detection failure
+            with self.assertRaises(ValueError):
+                process_qr_code(temp_img_path)
+            os.remove(temp_img_path)
+
+    def test_process_qr_code_file_not_found(self):
+        """
+        Test the process_qr_code function when the image file does not exist.
+        """
+        fake_img_path = "/path/to/fake/image.jpg"
+        with self.assertRaises(FileNotFoundError):
+            process_qr_code(fake_img_path)
 
 if __name__ == '__main__':
     unittest.main()
