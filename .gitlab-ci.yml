@@ -1,4 +1,4 @@
-test_utils:
+test_utils_linux:
   stage: test
   image: leonardopr2/base-image-tests
   tags:
@@ -10,3 +10,16 @@ test_utils:
   rules:
     - changes:
       - ./label_processing/*.py
+
+
+test_utils_mac:
+  stage: test
+  tags:
+    - macos
+  script:
+    - pip install --upgrade pip
+    - pip install --no-cache-dir -r requirements.txt
+    - python -m unittest discover $(git diff --name-only HEAD^ HEAD | grep -Eo 'label_processing/[^/]+/' | uniq | xargs)
+  rules:
+    - changes:
+        - label_processing/*.py
