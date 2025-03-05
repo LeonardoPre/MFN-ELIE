@@ -1,4 +1,4 @@
-test_utils_linux:
+unit_tests_linux:
   stage: test
   image: leonardopr2/base-image-tests
   tags:
@@ -12,7 +12,7 @@ test_utils_linux:
       - ./label_processing/*.py
 
 
-test_utils_mac:
+unit_tests_mac:
   stage: test
   tags:
     - macos
