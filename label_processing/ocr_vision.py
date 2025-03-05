@@ -3,8 +3,6 @@ import io
 import os
 import warnings
 from google.cloud import vision
-from google.cloud.vision_v1 import types
-from google.oauth2 import service_account
 
 import label_processing.utils
 
