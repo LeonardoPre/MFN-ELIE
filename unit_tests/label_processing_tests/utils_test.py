@@ -123,7 +123,7 @@ class TestUtils(unittest.TestCase):
         """
         Test the process_qr_code function when the image file does not exist.
         """
-        fake_img_path = "/path/to/fake/image.jpg"
+        fake_img_path = "../testdata/cropped_pictures/image.jpg"
         with self.assertRaises(FileNotFoundError):
             process_qr_code(fake_img_path)
 

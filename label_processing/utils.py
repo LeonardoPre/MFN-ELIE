@@ -6,6 +6,9 @@ import pandas as pd
 from typing import Optional
 import numpy as np
 import cv2
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
 
 # Constants
 PATTERN = r"/u/|http|u/|coll|mfn|/u|URI"
@@ -135,39 +138,24 @@ def replace_nuri(transcript: dict[str, str]) -> dict[str, str]:
 
 #---------------------Image Processing (QR Code Detection)---------------------#
 
-def process_qr_code(image_path: str):
-    """
-    Process an image and attempt to detect a QR code. 
-
-    Args:
-        image_path (str): The path to the image to process.
-
-    Returns:
-        str: Decoded information from the QR code.
-
-    Raises:
-        FileNotFoundError: Raised if the image file is not found.
-        ValueError: Raised if the image cannot be loaded or QR code is not detected.
-    """
-    # Check if the image exists
+def process_qr_code(image_path: str) -> str:
     if not os.path.exists(image_path):
-        raise FileNotFoundError(f"Image file not found: {image_path}")
-
-    # Load the image
+        logging.error(f"File not found: {image_path}")
+        raise FileNotFoundError(f"The file {image_path} does not exist.")
+    
     img = cv2.imread(image_path)
-
-    # Ensure the image loaded correctly
-    if img is None:
-        raise ValueError(f"Failed to load image: {image_path}")
-
-    # Detect and decode the QR code
-    detector = cv2.QRCodeDetector()
-    retval, decoded_info, points, straight_qrcode = detector(img)
-
-    if not retval:
-        raise ValueError("Failed to detect QR code in the image.")
-
-    return decoded_info
+    if img is None or img.size == 0:
+        logging.error(f"Failed to load image from {image_path}")
+        raise ValueError(f"Failed to load image from {image_path}")
+    
+    qr = cv2.QRCodeDetector()
+    retval, decoded_info, points, straight_qrcode = qr(img)
+    
+    if retval:
+        return decoded_info
+    else:
+        logging.warning(f"No QR code found in {image_path}")
+        raise ValueError(f"No QR code found in {image_path}")
 
 
 #---------------------Load Data Functions---------------------#
