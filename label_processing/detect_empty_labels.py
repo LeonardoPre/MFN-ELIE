@@ -16,7 +16,6 @@ def detect_dark_pixels(image: Image, crop_box: tuple, threshold: int = 100) -> f
     Returns:
         float: Proportion of dark pixels.
     """
-    left, upper, right, lower = crop_box
     black_pixels = 0
     total_pixels = 0
     for pixel in image.crop(crop_box).getdata():
