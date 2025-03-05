@@ -47,7 +47,6 @@ def generate_filename(original_path: str, appendix: str,
     Returns:
         str: new file or directory name
     """    
-    # Remove extension if it has one
     new_filename, _ = os.path.splitext(os.path.basename(original_path))
     
     appendix = appendix.strip("_")
