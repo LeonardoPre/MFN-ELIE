@@ -1,0 +1,10 @@
+[init]
+	defaultBranch = none
+[fetch]
+	recurseSubmodules = false
+[credential]
+	interactive = never
+[transfer]
+	bundleURI = true
+[http "https://gitlab.com"]
+	sslCAInfo = /Users/Margot/Documents/Pipeline/python-label_processing/builds/t3_S-4F2B/0/preuss.leonardo/python-label_processing.tmp/CI_SERVER_TLS_CA_FILE

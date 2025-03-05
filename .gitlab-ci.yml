@@ -19,7 +19,14 @@ unit_tests_mac:
   script:
     - pip install --upgrade pip
     - pip install --no-cache-dir -r requirements.txt
-    - python -m unittest discover $(git diff --name-only HEAD^ HEAD | grep -Eo 'label_processing/[^/]+/' | uniq | xargs)
+    - MODIFIED_FILES=$(git diff --name-only HEAD^ HEAD | grep -E '^label_processing/[^/]+\.py$')
+    - |
+      if [ -n "$MODIFIED_FILES" ]; then
+        TEST_FILES=$(echo "$MODIFIED_FILES" | sed 's|label_processing|unit_tests/label_processing_tests|' | sed 's/\.py$/_test.py/')
+        python -m unittest discover $TEST_FILES
+      else
+        echo "No relevant files changed. Skipping tests."
+      fi
   rules:
     - changes:
         - label_processing/*.py
