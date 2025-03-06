@@ -176,7 +176,7 @@ def clean_predictions(jpg_dir: Path, dataframe: pd.DataFrame,
     dataframe[['xmin', 'ymin','xmax','ymax']] = \
         dataframe[['xmin', 'ymin','xmax','ymax']].fillna('0')
     if out_dir is None:
-        parent_dir = jpg_dir.resolve().parent  #get parent of jpg_dir
+        parent_dir = jpg_dir.resolve().parent
     else:
         parent_dir = out_dir
     filename = f"{jpg_dir.stem}_predictions.csv"
