@@ -16,26 +16,36 @@ class TestImageProcessor(unittest.TestCase):
         image_path (Path): The file path to a sample image for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path =  Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
+    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
     image = cv2.imread(str(image_path))
-    
+
+    def setUp(self):
+        """
+        Setup test case by ensuring the image is loaded correctly.
+
+        This method is called before every test method. If the image cannot be loaded,
+        a ValueError will be raised.
+        """
+        if self.image is None:
+            raise ValueError(f"Failed to load image at {self.image_path}")
     
     def test_construcor_image_from_image(self):
         """
         Test the constructor of ImageProcessor with an image provided directly.
 
-        This test checks if the ImageProcessor instance is correctly constructed with an image and a path.
+        This test checks if the ImageProcessor instance is correctly constructed with an image
+        and a path, ensuring the image is of type numpy.ndarray.
         """
         preprocessor = ImageProcessor(self.image, self.image_path)
         self.assertIsInstance(preprocessor.image, np.ndarray)
         self.assertEqual(preprocessor.path, self.image_path)
         
-    
     def test_image_processor_from_path(self):
         """
         Test creating an ImageProcessor instance from an image path.
 
-        This test checks if the ImageProcessor instance is correctly created from an image path.
+        This test checks if the ImageProcessor instance is correctly created when the image path
+        is provided, and the image is loaded into a numpy.ndarray.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         self.assertIsInstance(preprocessor.image, np.ndarray)
@@ -45,7 +55,8 @@ class TestImageProcessor(unittest.TestCase):
         """
         Test the preprocessing method of ImageProcessor.
 
-        This test checks if the preprocessing method of ImageProcessor works with the specified threshold mode.
+        This test checks if the preprocessing method works with a specified threshold mode.
+        It verifies that the preprocessing function modifies the image correctly.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         preprocessor = preprocessor.preprocessing(Threshmode.OTSU)
@@ -55,7 +66,8 @@ class TestImageProcessor(unittest.TestCase):
         """
         Test if the preprocessed picture is different from the original picture.
 
-        Checks if the preprocessed image is not close to the original image.
+        This test checks that the preprocessed image is not too similar to the original image,
+        ensuring that the preprocessing step changes the image.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         preprocessor = preprocessor.preprocessing(Threshmode.OTSU)
@@ -66,7 +78,8 @@ class TestImageProcessor(unittest.TestCase):
         """
         Test the save_image method of ImageProcessor.
 
-        Checks if the save_image method correctly saves the image to the specified path.
+        This test checks if the save_image method correctly saves the preprocessed image
+        to the specified output path.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         path = "../testdata/output"
@@ -78,12 +91,13 @@ class TestImageProcessor(unittest.TestCase):
         """
         Test the qr_code_reader method of ImageProcessor.
 
-        Checks if the qr_code_reader method correctly reads a QR code from the image.
+        This test checks if the qr_code_reader method correctly reads a QR code from the image.
+        The result should be None (if no QR code is present) or a string (if a QR code is detected).
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         value = preprocessor.read_qr_code()
         self.assertTrue(value == None or isinstance(value, str))
-    
+
 
 class TestTesseract(unittest.TestCase):
     """
@@ -93,15 +107,25 @@ class TestTesseract(unittest.TestCase):
         image_path (Path): The file path to a sample image for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path =  Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
+    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
     image = cv2.imread(str(image_path))
+
+    def setUp(self):
+        """
+        Setup test case by ensuring the image is loaded correctly.
+
+        This method is called before every test method. If the image cannot be loaded,
+        a ValueError will be raised.
+        """
+        if self.image is None:
+            raise ValueError(f"Failed to load image at {self.image_path}")
     
     def test_constructor_no_image(self):
         """
         Test the constructor of Tesseract without providing an image.
 
-        Checks if the Tesseract instance is correctly constructed without an image,
-        and then successfully assigns an image.
+        This test checks if the Tesseract instance is correctly constructed without an image,
+        and then successfully assigns an image after initialization.
         """
         tesseract_wrapper = Tesseract()
         self.assertIsNone(tesseract_wrapper.image)
@@ -112,22 +136,20 @@ class TestTesseract(unittest.TestCase):
         """
         Test the constructor of Tesseract with an image provided.
 
-        Checks if the Tesseract instance is correctly constructed with the provided image.
+        This test ensures that the Tesseract instance is correctly constructed with the provided image.
+        The image should be a numpy.ndarray.
         """
-        tesseract_wrapper = Tesseract(image = self.image)
+        tesseract_wrapper = Tesseract(image=self.image)
         self.assertIsInstance(tesseract_wrapper.image, np.ndarray)
     
     def test_image_to_string(self):
         """
         Test the image_to_string method of Tesseract.
 
-        Checks if the image_to_string method correctly extracts text from an image
-        processed by the ImageProcessor.
+        This test verifies that the image_to_string method correctly extracts text from an image
+        processed by the ImageProcessor. It ensures that the result is a string.
         """
         preprocessor = ImageProcessor(self.image, self.image_path)
-        tesseract_wrapper = Tesseract(image = preprocessor)
+        tesseract_wrapper = Tesseract(image=preprocessor)
         result = tesseract_wrapper.image_to_string()
         self.assertIsInstance(result["text"], str)
-    
-    
-        

@@ -1,7 +1,10 @@
+# Import third-party libraries
 import unittest
 import shutil
 from pathlib import Path
 from PIL import Image
+
+# Import the necessary module from the 'label_processing' module package
 from label_processing.detect_empty_labels import *
 
 class TestImageFilter(unittest.TestCase):

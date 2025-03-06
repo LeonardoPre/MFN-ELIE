@@ -53,11 +53,11 @@ def class_prediction(model: tf.keras.Sequential, class_names: list, jpg_dir: str
     for file in glob.glob(f"{jpg_dir}/*.jpg"):
         image = tf.keras.utils.load_img(file, target_size=(img_height, img_width))
         img_array = tf.keras.utils.img_to_array(image)
-        img_array = tf.expand_dims(img_array, 0) # Create a batch
+        img_array = tf.expand_dims(img_array, 0)
         predictions = model.predict(img_array)
         score = tf.nn.softmax(predictions[0])
         entry = {}
-        entry['filename'] = os.path.basename(file) # Get the filename without the directory
+        entry['filename'] = os.path.basename(file)
         entry['class'] = class_names[np.argmax(score)]
         entry['score'] = 100 * np.max(score)
         all_predictions.append(entry)
