@@ -294,7 +294,6 @@ class ImageProcessor():
         angle = self.get_skew_angle()
 
         if angle is None:
-            # Handle the case where angle is None, e.g., log a message or skip preprocessing
             print("Warning: Skew angle could not be determined. Skipping preprocessing.")
             return self
 
