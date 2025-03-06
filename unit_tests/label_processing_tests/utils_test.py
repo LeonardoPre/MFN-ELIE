@@ -36,21 +36,21 @@ class TestUtilityFunctions(unittest.TestCase):
     # Test generate_filename function
     def test_generate_filename(self):
         # Test with a valid file path
-        original_path = '../testdata/cropped_pictures/BLF1562(11)-2_L_label_typed_3_printed.jpg'  # Define the file path
+        original_path = os.path.join(os.path.dirname(__file__), '../testdata/cropped_pictures/BLF1562(11)-2_L_label_typed_3_printed.jpg')  # Define the file path
         appendix = 'processed'
         expected_filename = 'BLF1562(11)-2_L_label_typed_3_printed_processed'  # Expected output file name
         result = generate_filename(original_path, appendix)
         self.assertEqual(result, expected_filename)
         
         # Test with directory path (no file extension)
-        original_path = '../testdata'  # Define directory path
+        original_path = os.path.join(os.path.dirname(__file__), '../testdata')  # Define directory path
         expected_filename = 'testdata_processed'  # Expected output directory name
         result = generate_filename(original_path, appendix)
         self.assertEqual(result, expected_filename)
         
         # Test with extension passed
-        original_path = '../testdata/cropped_pictures/BLF1562(11)-2_L_label_typed_3_printed.jpg'  # Define the file path
-        expected_filename = 'BLF1562(11)-2_L_label_typed_3_printed_processed.jpg'  # Expected output file name
+        original_path = os.path.join(os.path.dirname(__file__), '../testdata/cropped_pictures/BLF1562(11)-2_L_label_typed_3_printed.jpg') 
+        expected_filename = 'BLF1562(11)-2_L_label_typed_3_printed_processed.jpg'
         result = generate_filename(original_path, appendix, extension='jpg')
         self.assertEqual(result, expected_filename)
 

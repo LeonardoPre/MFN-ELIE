@@ -103,7 +103,7 @@ class PredictLabel():
         predictions = self.model.predict(image)
         labels, boxes, scores = predictions
         
-        entries = []  # List to store all entries for each label
+        entries = []
         for i, labelname in enumerate(labels):
             entry = {}
             entry['filename'] = jpg_path.name

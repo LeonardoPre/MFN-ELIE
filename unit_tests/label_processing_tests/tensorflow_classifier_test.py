@@ -17,8 +17,8 @@ class TestTFClassifier(unittest.TestCase):
     """
     model_path = os.path.join(os.path.dirname(__file__), "../../models/label_classifier_hp")
     classes = ['handwritten', 'printed']
-    outdir = "../testdata/output"
-    jpg_dir = "../testdata/not_empty"
+    outdir = os.path.join(os.path.dirname(__file__), "../testdata/output")
+    jpg_dir = os.path.join(os.path.dirname(__file__), "../testdata/not_empty")
     
     # Load the actual model for tests
     model = get_model(model_path)
@@ -44,7 +44,7 @@ class TestTFClassifier(unittest.TestCase):
 
         This test checks if the function raises a FileNotFoundError when given an empty input directory.
         """
-        empty_dir = "../testdata/empty_dir"
+        empty_dir =os.path.join(os.path.dirname(__file__), "../testdata/empty_dir")
         Path(empty_dir).mkdir(parents=True, exist_ok=True)
 
         # Check that FileNotFoundError is raised

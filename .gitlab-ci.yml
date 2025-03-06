@@ -27,13 +27,18 @@ unit_tests_mac:
       if [ -n "$MODIFIED_FILES" ]; then
         # Map modified files to their corresponding test files
         TEST_FILES=$(echo "$MODIFIED_FILES" | sed 's|label_processing|unit_tests/label_processing_tests|' | sed 's/\.py$/_test.py/')
-        
-        # Print the mapped test files
         echo "Test files to run: $TEST_FILES"
 
-        # Run tests only for the modified files
-        python -m unittest discover -s unit_tests/label_processing_tests -p "*.py"
+        # Check if the test files exist
+        for file in $TEST_FILES; do
+          if [ ! -f "$file" ]; then
+            echo "Test file $file does not exist!"
+            exit 1
+          fi
+        done
 
+        # Run tests only for the modified files
+        python -m unittest discover -s unit_tests/label_processing_tests -p "*.py" -v
       else
         echo "No relevant files changed. Skipping tests."
       fi

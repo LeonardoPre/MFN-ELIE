@@ -1,8 +1,10 @@
+# Import third-party libraries
 import unittest
 import numpy as np
 import os
 from label_processing.label_rotation import load_image, rotate_image
 
+# Import the necessary module from the 'label_processing' module package
 class TestImageRotationModule(unittest.TestCase):
     """
     A test case for the image rotation functionality.
@@ -34,7 +36,7 @@ class TestImageRotationModule(unittest.TestCase):
         Verifies that the image can be rotated by a specified angle, and that the rotated
         image retains its data type (numpy array) and has the expected dimensions (height, width, channels).
         """
-        img_path = "../testdata/not_empty/147843c0-06a7-496c-a156-0b139e843d62_label_front_0001_label_single.jpg"
+        img_path = os.path.join(os.path.dirname(__file__), "../testdata/not_empty/147843c0-06a7-496c-a156-0b139e843d62_label_front_0001_label_single.jpg")
         angle = 1  # Rotate by 1 degree (or any other specified angle)
         
         # Load the image

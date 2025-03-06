@@ -81,7 +81,7 @@ class TestSegmentationCropping(unittest.TestCase):
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
         self.assertIsInstance(df, pd.DataFrame)
         self.assertEqual(len(df.columns), 7)
 
@@ -106,7 +106,7 @@ class TestSegmentationCropping(unittest.TestCase):
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
         self.assertEqual(len(df), 20)
 
     def test_threshold(self):
@@ -118,8 +118,8 @@ class TestSegmentationCropping(unittest.TestCase):
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
-        clean_df = clean_predictions(Path("../testdata/uncropped"), df, 1.0)
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
+        clean_df = clean_predictions(os.path.join(os.path.dirname(__file__), ("../testdata/uncropped"), df, 1.0))
         self.assertEqual(len(clean_df), 0)
 
     def test_crops(self):
@@ -131,8 +131,8 @@ class TestSegmentationCropping(unittest.TestCase):
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel("../testdata/uncropped", self.label_predictor, 1)
-        create_crops(Path("../testdata/uncropped"), df, out_dir=Path("check_crops"))
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
+        create_crops(os.path.join(os.path.dirname(__file__), "../testdata/uncropped"), df, out_dir=Path("check_crops"))
         crop_files = glob.glob(os.path.join(Path("check_crops/uncropped_cropped"), '*.jpg'))
         self.assertEqual(len(df), len(crop_files))
 
