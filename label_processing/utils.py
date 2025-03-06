@@ -7,7 +7,7 @@ from typing import Optional
 import numpy as np
 import cv2
 
-# Constants
+# Constant
 PATTERN = r"(/u/|http|coll|mfn|URI)"
 
 #---------------------Check dir JPEG---------------------#
