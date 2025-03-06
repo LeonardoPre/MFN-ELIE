@@ -61,11 +61,11 @@ class TestImageProcessor(unittest.TestCase):
 
         Asserts:
             IsInstance: Asserts that the image is a numpy.ndarray.
-            Equal: Asserts that the path matches the expected image path.
+            Equal: Asserts that the path matches the provided image path.
         """
         preprocessor = ImageProcessor(self.image, self.image_path)
         self.assertIsInstance(preprocessor.image, np.ndarray)
-        self.assertEqual(preprocessor.path, self.image_path)
+        self.assertEqual(Path(preprocessor.path), Path(self.image_path))  # Convert to Path for comparison
 
     def test_image_processor_from_path(self):
         """
@@ -81,7 +81,7 @@ class TestImageProcessor(unittest.TestCase):
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         self.assertIsInstance(preprocessor.image, np.ndarray)
-        self.assertEqual(preprocessor.path, self.image_path)
+        self.assertEqual(Path(preprocessor.path), Path(self.image_path))  # Convert to Path for comparison
 
     def test_image_processor_preprocessing(self):
         """
@@ -117,13 +117,6 @@ class TestImageProcessor(unittest.TestCase):
     def test_save_image(self):
         """
         Test the save_image method of ImageProcessor.
-
-        This test checks if the save_image method works correctly, by saving the
-        processed image to the specified output directory. It verifies that the image
-        file is saved and the output path exists.
-
-        Asserts:
-            True: Asserts that the output file exists after saving.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         
@@ -133,7 +126,11 @@ class TestImageProcessor(unittest.TestCase):
         # Ensure the output directory exists or create it
         os.makedirs(path, exist_ok=True)
         
-        expected_path = Path(f"{path}/{self.image_path.name}")
+        # Convert image_path to a Path object
+        image_path_obj = Path(self.image_path)
+        
+        # Use the name attribute of the Path object
+        expected_path = Path(f"{path}/{image_path_obj.name}")
         
         # Print expected path for debugging
         print(f"Expected path: {expected_path}")

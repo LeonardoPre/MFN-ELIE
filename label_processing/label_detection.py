@@ -1,4 +1,3 @@
-# Import third-party libraries
 import cv2
 import torch
 import os
@@ -8,7 +7,6 @@ import multiprocessing as mp
 import pandas as pd
 import numpy as np
 from typing import Union
-from pathlib import Path
 from pathlib import Path
 from detecto.core import Model
 
@@ -57,9 +55,9 @@ class PredictLabel():
         """Setter for JPG path."""
         if jpg_path == None:
             self._jpg_path = None
-        elif (isinstance(jpg_path, str)):
+        elif isinstance(jpg_path, str):
             self._jpg_path = Path(jpg_path)
-        elif (isinstance(jpg_path,Path)):
+        elif isinstance(jpg_path, Path):
             self._jpg_path = jpg_path
             
     def retrieve_model(self) -> detecto.core.Model:
@@ -152,7 +150,6 @@ def prediction_parallel(jpg_dir: Union[str, Path], predictor: PredictLabel,
     map(final_results.extend, results)
     return pd.concat(results, ignore_index=True)
 
-
 def clean_predictions(jpg_dir: Path, dataframe: pd.DataFrame,
                       threshold: float, out_dir=None) -> pd.DataFrame:
     """
@@ -167,6 +164,9 @@ def clean_predictions(jpg_dir: Path, dataframe: pd.DataFrame,
     Returns:
         pd.DataFrame: Pandas DataFrame with filtered results.
     """
+    # Ensure jpg_dir is a Path object
+    jpg_dir = Path(jpg_dir)
+    
     print("\nFilter coordinates")
     colnames = ['score', 'xmin', 'ymin', 'xmax', 'ymax']
     for header in colnames:
@@ -175,6 +175,7 @@ def clean_predictions(jpg_dir: Path, dataframe: pd.DataFrame,
     dataframe = dataframe.loc[dataframe['score'] >= threshold]
     dataframe[['xmin', 'ymin','xmax','ymax']] = \
         dataframe[['xmin', 'ymin','xmax','ymax']].fillna('0')
+    
     if out_dir is None:
         parent_dir = jpg_dir.resolve().parent
     else:
@@ -186,8 +187,8 @@ def clean_predictions(jpg_dir: Path, dataframe: pd.DataFrame,
     return dataframe
 
 
+
 #---------------------Image Cropping---------------------#    
-    
 
 def crop_picture(img_raw: np.ndarray, path: str,
                  filename: str, **coordinates) -> None:
@@ -204,7 +205,7 @@ def crop_picture(img_raw: np.ndarray, path: str,
     ymin = coordinates['ymin']
     xmax = coordinates['xmax']
     ymax = coordinates['ymax']
-    filepath=f"{path}/{filename}"
+    filepath = f"{path}/{filename}"
     crop = img_raw[ymin:ymax, xmin:xmax]
     cv2.imwrite(filepath, crop)
 
@@ -222,30 +223,42 @@ def create_crops(jpg_dir: Path, dataframe: pd.DataFrame,
     """
     dir_path = jpg_dir
     out_dir = Path(out_dir)
-    new_dir_name = Path(dir_path.name + "_cropped")
+    new_dir_name = Path(dir_path).name + "_cropped"
     path = out_dir.joinpath(new_dir_name)
     path.mkdir(parents=True, exist_ok=True)
     
+    total_crops = 0
     for filepath in glob.glob(os.path.join(dir_path, '*.jpg')):
         if not os.path.exists(filepath):
-            print(f"File cannot be found : {filepath}")
+            print(f"File cannot be found: {filepath}")
             continue
 
-    filename = os.path.basename(filepath)
-    match = dataframe[dataframe.filename == filename]
+        filename = os.path.basename(filepath)
+        match = dataframe[dataframe.filename == filename]
 
-    image_raw = cv2.imread(filepath)
-    if image_raw is None:
-        print(f"Error : Impossible to read the image {filepath}. Corrupted file ?")
+        if match.empty:
+            print(f"No predictions for image: {filename}. Skipping...")
+            continue
 
-    label_id = Path(filename).stem
-    label_occ = []
-    for _, row in match.iterrows():
-        occ = label_occ.count(label_id) + 1
-        new_filename = f"{label_id}_{occ}.jpg"
-        coordinates = {'xmin': int(row.xmin), 'ymin': int(row.ymin),
-                       'xmax': int(row.xmax), 'ymax': int(row.ymax)}
-        crop_picture(image_raw, path, new_filename, **coordinates)
-        label_occ.append(label_id)
+        image_raw = cv2.imread(filepath)
+        if image_raw is None:
+            print(f"Error: Impossible to read the image {filepath}. Corrupted file?")
+            continue  # Skip this file if it's corrupted
 
+        label_id = Path(filename).stem
+        label_occ = []
+        for _, row in match.iterrows():
+            occ = label_occ.count(label_id) + 1
+            new_filename = f"{label_id}_{occ}.jpg"
+            coordinates = {'xmin': int(row.xmin), 'ymin': int(row.ymin),
+                           'xmax': int(row.xmax), 'ymax': int(row.ymax)}
+            crop_picture(image_raw, path, new_filename, **coordinates)
+            label_occ.append(label_id)
+
+        # Count the number of crops for this image
+        crops_for_this_image = len(glob.glob(os.path.join(path, f"{label_id}_*.jpg")))
+        total_crops += crops_for_this_image
+        print(f"{filename} generated {crops_for_this_image} crops")
+    
+    print(f"\nTotal crops generated: {total_crops}")
     print(f"\nThe images have been successfully saved in {path}")

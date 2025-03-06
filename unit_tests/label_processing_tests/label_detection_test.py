@@ -75,13 +75,16 @@ class TestSegmentationCropping(unittest.TestCase):
     def test_class_prediction_parallel(self):
         """
         Test the parallel class prediction method.
-
-        Verifies that the parallel class prediction method returns a DataFrame with the predicted entries,
-        and that the DataFrame has the correct number of columns (7 columns expected).
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
+        
+        # Get the parent directory of the image from self.label_predictor
+        image_folder = str(self.label_predictor.jpg_path.parent)
+        
+        label_predictor = PredictLabel(self.path_to_model, ["label"])
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", image_folder), label_predictor, n_processes=4)
+
         self.assertIsInstance(df, pd.DataFrame)
         self.assertEqual(len(df.columns), 7)
 
@@ -106,7 +109,12 @@ class TestSegmentationCropping(unittest.TestCase):
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
+        
+        # Get the parent directory of the image from self.label_predictor
+        image_folder = str(self.label_predictor.jpg_path.parent)
+        label_predictor = PredictLabel(self.path_to_model, ["label"])
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", image_folder), label_predictor, n_processes=4)
+
         self.assertEqual(len(df), 20)
 
     def test_threshold(self):
@@ -118,23 +126,42 @@ class TestSegmentationCropping(unittest.TestCase):
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
-        clean_df = clean_predictions(os.path.join(os.path.dirname(__file__), ("../testdata/uncropped"), df, 1.0))
+        
+        # Get the parent directory of the image from self.label_predictor
+        image_folder = str(self.label_predictor.jpg_path.parent)
+        
+        label_predictor = PredictLabel(self.path_to_model, ["label"])
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", image_folder), label_predictor, n_processes=4)
+
+        clean_df = clean_predictions(os.path.join(os.path.dirname(__file__), "../testdata/uncropped"), df, 1.0)
         self.assertEqual(len(clean_df), 0)
 
     def test_crops(self):
         """
         Test the creation of crops from predictions.
-
         Verifies that crop files are created for each prediction in the specified output directory.
         The number of crops created should be equal to the number of predictions detected.
         """
         if self.label_predictor is None:
             self.skipTest("PredictLabel model could not be initialized.")
-        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", self.label_predictor, 1))
+        
+        # Get the parent directory of the image from self.label_predictor
+        image_folder = str(self.label_predictor.jpg_path.parent)
+        
+        label_predictor = PredictLabel(self.path_to_model, ["label"])
+        df = prediction_parallel(os.path.join(os.path.dirname(__file__), "../testdata/uncropped", image_folder), label_predictor, n_processes=4)
+        
+        # Log the number of predictions
+        print(f"Number of predictions: {len(df)}")
+        
         create_crops(os.path.join(os.path.dirname(__file__), "../testdata/uncropped"), df, out_dir=Path("check_crops"))
         crop_files = glob.glob(os.path.join(Path("check_crops/uncropped_cropped"), '*.jpg'))
+        
+        # Log the number of crop files created
+        print(f"Number of crop files: {len(crop_files)}")
+        
         self.assertEqual(len(df), len(crop_files))
+
 
     def test_image_loading(self):
         """
@@ -151,11 +178,19 @@ class TestSegmentationCropping(unittest.TestCase):
     def tearDown(self):
         """
         Cleanup temporary files after each test.
-
+        
         This method is called after each test to remove temporary directories and crop files created
         during the test. This ensures that each test starts with a clean slate.
         """
         if os.path.exists("check_crops"):
             for f in glob.glob("check_crops/*"):
-                os.remove(f)
-            os.rmdir("check_crops")
+                try:
+                    os.chmod(f, 0o777)  # Ensure write permission
+                    os.remove(f)
+                except PermissionError:
+                    print(f"Permission denied while deleting {f}.")
+                    continue
+            try:
+                os.rmdir("check_crops")  # Remove the empty directory
+            except OSError as e:
+                print(f"Failed to remove 'check_crops' directory: {e}")

@@ -1,4 +1,3 @@
-# Import third-party libraries
 import unittest
 import os
 from pathlib import Path
@@ -6,10 +5,7 @@ import pandas as pd
 import tensorflow as tf
 import os
 from tensorflow import keras
-
-# Import the necessary module from the 'label_processing' module package
 from label_processing.tensorflow_classifier import *
-
 
 class TestTFClassifier(unittest.TestCase):
     """
@@ -33,8 +29,12 @@ class TestTFClassifier(unittest.TestCase):
         # Test class_prediction with the actual model
         df = class_prediction(self.model, self.classes, self.jpg_dir, self.outdir)
 
+        # Use an absolute path to ensure the file is checked in the correct directory
+        output_file = os.path.join(self.outdir, "not_empty_prediction_classifer.csv")
+        
         # Check if the output CSV file is generated
-        self.assertTrue(os.path.exists("../testdata/output/not_empty_prediction_classifer.csv"))
+        self.assertTrue(os.path.exists(output_file), f"Output file not found: {output_file}")
+        
         # Ensure the DataFrame's length matches the number of images in the directory
         self.assertEqual(len(df.index), len(os.listdir(self.jpg_dir)))
 
@@ -44,7 +44,7 @@ class TestTFClassifier(unittest.TestCase):
 
         This test checks if the function raises a FileNotFoundError when given an empty input directory.
         """
-        empty_dir =os.path.join(os.path.dirname(__file__), "../testdata/empty_dir")
+        empty_dir = os.path.join(os.path.dirname(__file__), "../testdata/empty_dir")
         Path(empty_dir).mkdir(parents=True, exist_ok=True)
 
         # Check that FileNotFoundError is raised
