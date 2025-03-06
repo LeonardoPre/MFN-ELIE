@@ -38,10 +38,13 @@ unit_tests_mac:
         done
 
         # Run tests only for the modified files
-        python -m unittest discover -s unit_tests/label_processing_tests -p "*.py" -v
+        for test_file in $TEST_FILES; do
+          python -m unittest $test_file
+        done
       else
         echo "No relevant files changed. Skipping tests."
       fi
   rules:
     - changes:
         - label_processing/*.py
+

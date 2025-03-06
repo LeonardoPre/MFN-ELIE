@@ -48,8 +48,7 @@ def is_empty(image: Image, crop_margin: float, threshold: float) -> bool:
     return detect_dark_pixels(image, crop_box) < threshold
 
 
-def find_empty_labels(
-    input_folder: str, output_folder: str, threshold: float = 0.01, crop_margin: float = 0.1) -> None:
+def find_empty_labels(input_folder: str, output_folder: str, threshold: float = 0.01, crop_margin: float = 0.1) -> None:
     """
     Find and move empty and non-empty labels to respective folders.
 
