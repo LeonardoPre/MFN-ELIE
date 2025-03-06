@@ -159,7 +159,7 @@ def ocr_on_file(file_path: str, args: argparse.Namespace, thresh_mode: Threshmod
             tesseract.image = image
             transcript = tesseract.image_to_string()
 
-            if utils.check_text(transcript["text"]):
+            if utils.check_nuri_format(transcript["text"]):
                 nuri_detected = True
                 transcript = utils.replace_nuri(transcript)
 
