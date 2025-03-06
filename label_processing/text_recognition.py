@@ -246,7 +246,7 @@ class ImageProcessor():
                                                int(round(width))),
                               borderValue=background)
 
-    def get_skew_angle(self) -> Optional[np.float64]: #returns either float or None
+    def get_skew_angle(self) -> Optional[np.float64]:
         """
         Calculate and return the skew angle of the image.
 
