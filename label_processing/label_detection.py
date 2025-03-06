@@ -113,7 +113,7 @@ class PredictLabel():
             entry['ymin'] = boxes[i][1]
             entry['xmax'] = boxes[i][2]
             entry['ymax'] = boxes[i][3]
-            entries.append(entry)  # Append entry to the list 
+            entries.append(entry)
         return pd.DataFrame(entries)
 
 

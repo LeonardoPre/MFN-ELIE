@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import pandas as pd
 import tensorflow as tf
+import os
 from tensorflow import keras
 
 # Import the necessary module from the 'label_processing' module package
@@ -14,7 +15,7 @@ class TestTFClassifier(unittest.TestCase):
     """
     A test suite for the TensorFlow classifier module.
     """
-    model_path = "../../models/label_classifier_hp"
+    model_path = os.path.join(os.path.dirname(__file__), "../../models/label_classifier_hp")
     classes = ['handwritten', 'printed']
     outdir = "../testdata/output"
     jpg_dir = "../testdata/not_empty"
