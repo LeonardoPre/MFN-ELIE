@@ -248,5 +248,4 @@ def create_crops(jpg_dir: Path, dataframe: pd.DataFrame,
         crop_picture(image_raw, path, new_filename, **coordinates)
         label_occ.append(label_id)
 
-
     print(f"\nThe images have been successfully saved in {path}")

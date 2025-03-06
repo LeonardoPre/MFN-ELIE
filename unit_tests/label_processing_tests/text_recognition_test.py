@@ -126,9 +126,21 @@ class TestImageProcessor(unittest.TestCase):
             True: Asserts that the output file exists after saving.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
-        path = "../../testdata/output"
+        
+        # Use absolute path to ensure the output directory exists
+        path = "/Users/Margot/Documents/Pipeline/python-label_processing/unit_tests/testdata/output"
+        
+        # Ensure the output directory exists or create it
+        os.makedirs(path, exist_ok=True)
+        
         expected_path = Path(f"{path}/{self.image_path.name}")
+        
+        # Print expected path for debugging
+        print(f"Expected path: {expected_path}")
+        
         preprocessor.save_image(path)
+        
+        # Verify that the image was saved correctly
         self.assertTrue(expected_path.exists())
 
     def test_qr_code_reader(self):
