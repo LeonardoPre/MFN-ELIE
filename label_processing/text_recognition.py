@@ -254,7 +254,6 @@ class ImageProcessor():
             Optional[np.float64]: The skew angle in degrees or None if it couldn't be determined.
         """ 
         grayscale = cv2.cvtColor(self.image, cv2.COLOR_BGR2GRAY)
-        #print(f"Calculating skew angle for {self.filename}")
         angle = determine_skew(grayscale, max_angle = MAX_SKEW_ANGLE,
                                min_angle=MIN_SKEW_ANGLE)
         return angle

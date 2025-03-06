@@ -39,6 +39,7 @@ class TestImageProcessor(unittest.TestCase):
         
         # Print the absolute path of the image file
         print(f"Attempting to load image from: {self.image_path}")
+        print(f"Resolved image path: {self.image_path}")
 
         # Verify that the image exists at the specified path
         if not os.path.exists(self.image_path):
@@ -174,6 +175,7 @@ class TestTesseract(unittest.TestCase):
         
         # Print the absolute path of the image file
         print(f"Attempting to load image from: {self.image_path}")
+        print(f"Resolved image path: {self.image_path}")
 
         # Verify that the image exists at the specified path
         if not os.path.exists(self.image_path):
