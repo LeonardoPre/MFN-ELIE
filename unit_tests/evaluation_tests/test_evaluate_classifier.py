@@ -1,6 +1,7 @@
 import unittest
 import pandas as pd
 from pathlib import Path
+import os
 from label_evaluation.accuracy_classifier import *
 
 class TestMetricsFunctions(unittest.TestCase):
@@ -42,10 +43,14 @@ class TestMetricsFunctions(unittest.TestCase):
         self.assertTrue(cm_path.exists())
 
     def tearDown(self):
-        """ Clean up test output files. """
-        for file in self.out_dir.iterdir():
-            file.unlink()
-        self.out_dir.rmdir()
+        for file in Path("../testdata/output").glob("*"):
+            try:
+                file.unlink()
+            except PermissionError:
+                print(f"Warning: Could not delete {file}, skipping.")
+            except FileNotFoundError:
+                pass
+
 
 if __name__ == "__main__":
     unittest.main()

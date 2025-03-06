@@ -40,10 +40,19 @@ class TestIOUModule(unittest.TestCase):
         self.assertIsNotNone(fig)
 
     def tearDown(self):
-        """ Clean up test output files. """
+        """ Clean up test output files, handling permission errors. """
         for file in self.out_dir.iterdir():
-            file.unlink()
-        self.out_dir.rmdir()
+            try:
+                file.unlink()
+            except PermissionError:
+                print(f"Warning: Could not delete {file}, skipping.")
+            except FileNotFoundError:
+                pass  # File might have been deleted already
+        try:
+            self.out_dir.rmdir()  # Remove directory if empty
+        except OSError:
+            print(f"Warning: Could not remove directory {self.out_dir}, skipping.")
+
 
 if __name__ == "__main__":
     unittest.main()
