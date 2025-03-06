@@ -1,19 +1,18 @@
-# Import third-party libraries
 import unittest
 import cv2
 import numpy as np
+import os
 from pathlib import Path
-
-# Import the necessary module from the 'label_processing' module package
 from label_processing.text_recognition import ImageProcessor, Tesseract, Threshmode
 
 
 class TestImageProcessor(unittest.TestCase):
     """
-    A test suite for the ImageProcessor class.
+    A test suite for the ImageProcessor class, which handles image processing tasks
+    such as loading, preprocessing, and saving images.
 
     Attributes:
-        image_path (Path): The file path to a sample image for testing.
+        image_path (Path): The file path to a sample image used for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
     image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
@@ -21,53 +20,77 @@ class TestImageProcessor(unittest.TestCase):
 
     def setUp(self):
         """
-        Setup test case by ensuring the image is loaded correctly.
+        Setup for the test case.
 
-        This method is called before every test method. If the image cannot be loaded,
-        a ValueError will be raised.
+        This method is called before each test method. It ensures that the test image
+        is loaded correctly. If the image cannot be loaded, a ValueError will be raised
+        to alert the user to a missing or invalid image file.
+
+        Raises:
+            ValueError: If the image fails to load (None).
         """
         if self.image is None:
             raise ValueError(f"Failed to load image at {self.image_path}")
-    
+        else:
+            print(f"Image loaded successfully: {self.image_path}")
+
     def test_construcor_image_from_image(self):
         """
-        Test the constructor of ImageProcessor with an image provided directly.
+        Test the constructor of ImageProcessor when an image is provided directly.
 
-        This test checks if the ImageProcessor instance is correctly constructed with an image
-        and a path, ensuring the image is of type numpy.ndarray.
+        This test ensures that the ImageProcessor is correctly initialized with the given
+        image and its associated path. It also checks that the image is of the expected type
+        (numpy.ndarray) and that the path matches the provided one.
+
+        Asserts:
+            IsInstance: Asserts that the image is a numpy.ndarray.
+            Equal: Asserts that the path matches the expected image path.
         """
         preprocessor = ImageProcessor(self.image, self.image_path)
         self.assertIsInstance(preprocessor.image, np.ndarray)
         self.assertEqual(preprocessor.path, self.image_path)
-        
+
     def test_image_processor_from_path(self):
         """
-        Test creating an ImageProcessor instance from an image path.
+        Test creating an ImageProcessor instance from an image file path.
 
-        This test checks if the ImageProcessor instance is correctly created when the image path
-        is provided, and the image is loaded into a numpy.ndarray.
+        This test checks that the ImageProcessor can be initialized by providing the path
+        to the image file, ensuring that the image is loaded as a numpy.ndarray and that
+        the correct path is assigned to the instance.
+
+        Asserts:
+            IsInstance: Asserts that the image is a numpy.ndarray.
+            Equal: Asserts that the path matches the expected image path.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         self.assertIsInstance(preprocessor.image, np.ndarray)
         self.assertEqual(preprocessor.path, self.image_path)
-    
+
     def test_image_processor_preprocessing(self):
         """
         Test the preprocessing method of ImageProcessor.
 
-        This test checks if the preprocessing method works with a specified threshold mode.
-        It verifies that the preprocessing function modifies the image correctly.
+        This test checks that the preprocessing method works correctly with a specified
+        threshold mode (e.g., OTSU thresholding). It verifies that the processed image
+        is a numpy.ndarray after the operation.
+
+        Asserts:
+            IsInstance: Asserts that the preprocessed image is a numpy.ndarray.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         preprocessor = preprocessor.preprocessing(Threshmode.OTSU)
         self.assertIsInstance(preprocessor.image, np.ndarray)
-        
+
     def test_different_pictures(self):
         """
-        Test if the preprocessed picture is different from the original picture.
+        Test if the preprocessed picture differs from the original image.
 
-        This test checks that the preprocessed image is not too similar to the original image,
-        ensuring that the preprocessing step changes the image.
+        This test checks that the preprocessing step alters the image such that the
+        preprocessed image is not identical to the original. It ensures that the image
+        has been modified during preprocessing.
+
+        Asserts:
+            False: Asserts that the original image and preprocessed image are not identical.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         preprocessor = preprocessor.preprocessing(Threshmode.OTSU)
@@ -78,21 +101,29 @@ class TestImageProcessor(unittest.TestCase):
         """
         Test the save_image method of ImageProcessor.
 
-        This test checks if the save_image method correctly saves the preprocessed image
-        to the specified output path.
+        This test checks if the save_image method works correctly, by saving the
+        processed image to the specified output directory. It verifies that the image
+        file is saved and the output path exists.
+
+        Asserts:
+            True: Asserts that the output file exists after saving.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         path = "../testdata/output"
         expected_path = Path(f"{path}/{self.image_path.name}")
         preprocessor.save_image(path)
         self.assertTrue(expected_path.exists())
-    
+
     def test_qr_code_reader(self):
         """
-        Test the qr_code_reader method of ImageProcessor.
+        Test the QR code reading method of ImageProcessor.
 
-        This test checks if the qr_code_reader method correctly reads a QR code from the image.
-        The result should be None (if no QR code is present) or a string (if a QR code is detected).
+        This test ensures that the read_qr_code method behaves as expected. If a QR code
+        is present in the image, it will return a string with the QR code's value. If
+        no QR code is found, it should return None.
+
+        Asserts:
+            True: Asserts that the QR code reader returns either None or a string value.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
         value = preprocessor.read_qr_code()
@@ -101,10 +132,11 @@ class TestImageProcessor(unittest.TestCase):
 
 class TestTesseract(unittest.TestCase):
     """
-    A test suite for the Tesseract class.
+    A test suite for the Tesseract class, which integrates with OCR (Optical Character Recognition)
+    to extract text from images.
 
     Attributes:
-        image_path (Path): The file path to a sample image for testing.
+        image_path (Path): The file path to a sample image used for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
     image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
@@ -112,42 +144,60 @@ class TestTesseract(unittest.TestCase):
 
     def setUp(self):
         """
-        Setup test case by ensuring the image is loaded correctly.
+        Setup for the test case.
 
-        This method is called before every test method. If the image cannot be loaded,
-        a ValueError will be raised.
+        This method is called before each test method to ensure the image is loaded
+        correctly. If the image cannot be loaded, a ValueError will be raised, which
+        alerts the user to a missing or invalid image file.
+
+        Raises:
+            ValueError: If the image fails to load (None).
         """
         if self.image is None:
             raise ValueError(f"Failed to load image at {self.image_path}")
-    
+        else:
+            print(f"Image loaded successfully: {self.image_path}")
+
     def test_constructor_no_image(self):
         """
         Test the constructor of Tesseract without providing an image.
 
-        This test checks if the Tesseract instance is correctly constructed without an image,
-        and then successfully assigns an image after initialization.
+        This test ensures that the Tesseract instance is properly initialized even if
+        no image is provided initially. The image is then assigned to the instance
+        after initialization. The test checks that the image is correctly assigned.
+
+        Asserts:
+            IsInstance: Asserts that the image is a numpy.ndarray after assignment.
         """
         tesseract_wrapper = Tesseract()
         self.assertIsNone(tesseract_wrapper.image)
         tesseract_wrapper.image = self.image
         self.assertIsInstance(tesseract_wrapper.image, np.ndarray)
-    
+
     def test_constructor_image(self):
         """
         Test the constructor of Tesseract with an image provided.
 
-        This test ensures that the Tesseract instance is correctly constructed with the provided image.
-        The image should be a numpy.ndarray.
+        This test checks that the Tesseract instance can be properly initialized with
+        an image passed directly during construction. It ensures that the image is
+        correctly assigned and is of type numpy.ndarray.
+
+        Asserts:
+            IsInstance: Asserts that the image passed to the constructor is a numpy.ndarray.
         """
         tesseract_wrapper = Tesseract(image=self.image)
         self.assertIsInstance(tesseract_wrapper.image, np.ndarray)
-    
+
     def test_image_to_string(self):
         """
         Test the image_to_string method of Tesseract.
 
-        This test verifies that the image_to_string method correctly extracts text from an image
-        processed by the ImageProcessor. It ensures that the result is a string.
+        This test checks that the image_to_string method works correctly by extracting
+        text from the image processed by the ImageProcessor. It ensures that the extracted
+        text is a string.
+
+        Asserts:
+            IsInstance: Asserts that the extracted text is of type string.
         """
         preprocessor = ImageProcessor(self.image, self.image_path)
         tesseract_wrapper = Tesseract(image=preprocessor)
