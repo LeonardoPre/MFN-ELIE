@@ -413,9 +413,3 @@ class Tesseract:
         transcript = py.image_to_string(self.image.image, self.languages, self.config)
         transcript = self._process_string(transcript)
         return {"ID": self.image.filename, "text": transcript}
-
-
-
-        
-        
-
