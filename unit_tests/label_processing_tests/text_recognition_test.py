@@ -18,7 +18,7 @@ class TestImageProcessor(unittest.TestCase):
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
     # Ensure image_path is absolute to avoid confusion in CI/CD environments
-    image_path: Path = Path("../../builds/t3_S-4F2B/0/preuss.leonardo/python-label_processing/unit_tests/testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
+    image_path: Path = Path("../../unit_tests/testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
 
     # Attempt to load image using OpenCV
     image = cv2.imread(str(image_path))
