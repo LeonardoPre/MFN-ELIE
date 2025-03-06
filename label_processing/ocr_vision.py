@@ -1,9 +1,11 @@
+# Import third-party libraries
 from __future__ import annotations
 import io
 import os
 import warnings
 from google.cloud import vision
 
+# Import the necessary module from the 'label_processing' module package
 import label_processing.utils
 
 # Suppress warning messages during execution

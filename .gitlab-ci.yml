@@ -47,4 +47,3 @@ unit_tests_mac:
   rules:
     - changes:
         - label_processing/*.py
-

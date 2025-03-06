@@ -1,3 +1,4 @@
+# Import third-party libraries
 import cv2
 import torch
 import os
@@ -190,6 +191,7 @@ def clean_predictions(jpg_dir: Path, dataframe: pd.DataFrame,
 
 #---------------------Image Cropping---------------------#    
 
+
 def crop_picture(img_raw: np.ndarray, path: str,
                  filename: str, **coordinates) -> None:
     """
@@ -243,7 +245,7 @@ def create_crops(jpg_dir: Path, dataframe: pd.DataFrame,
         image_raw = cv2.imread(filepath)
         if image_raw is None:
             print(f"Error: Impossible to read the image {filepath}. Corrupted file?")
-            continue  # Skip this file if it's corrupted
+            continue
 
         label_id = Path(filename).stem
         label_occ = []
@@ -255,7 +257,6 @@ def create_crops(jpg_dir: Path, dataframe: pd.DataFrame,
             crop_picture(image_raw, path, new_filename, **coordinates)
             label_occ.append(label_id)
 
-        # Count the number of crops for this image
         crops_for_this_image = len(glob.glob(os.path.join(path, f"{label_id}_*.jpg")))
         total_crops += crops_for_this_image
         print(f"{filename} generated {crops_for_this_image} crops")
