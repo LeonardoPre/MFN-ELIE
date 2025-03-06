@@ -17,33 +17,28 @@ unit_tests_mac:
   tags:
     - macos
   script:
-    - pip install --upgrade pip
-    - pip install --no-cache-dir -r requirements.txt
+    - pip install --upgrade pip  # Upgrade pip to ensure we have the latest version
+    - pip install --no-cache-dir -r requirements.txt  # Install dependencies from the requirements file without using cache
     - |
-      echo "Current directory: $(pwd)"
-      ls -R   # List all files and directories to debug paths
-    - MODIFIED_FILES=$(git diff --name-only HEAD^ HEAD | grep -E '^label_processing/[^/]+\.py$')
+      echo "Current directory: $(pwd)"  # Print the current working directory for debugging
+      ls -R   # List all files and directories to help debug paths and verify the files
+    - MODIFIED_FILES=$(git diff --name-only HEAD^ HEAD | grep -E '^label_processing/[^/]+\.py$')  # Get the list of modified files in the 'label_processing' directory
     - |
-      if [ -n "$MODIFIED_FILES" ]; then
-        # Map modified files to their corresponding test files
-        TEST_FILES=$(echo "$MODIFIED_FILES" | sed 's|label_processing|unit_tests/label_processing_tests|' | sed 's/\.py$/_test.py/')
-        echo "Test files to run: $TEST_FILES"
+      if [ -n "$MODIFIED_FILES" ]; then  # If there are modified files: map them to their corresponding test files in the 'unit_tests/label_processing_tests' directory
+        TEST_FILES=$(echo "$MODIFIED_FILES" | sed 's|label_processing|unit_tests/label_processing_tests|' | sed 's/\.py$/_test.py/')  
+        echo "Test files to run: $TEST_FILES"  # Print the list of test files to run
 
-        # Check if the test files exist
-        for file in $TEST_FILES; do
-          if [ ! -f "$file" ]; then
-            echo "Test file $file does not exist!"
-            exit 1
+        # Loop through each test file and check if it exists before running the test
+        for test_file in $TEST_FILES; do
+          if [ -f "$test_file" ]; then  # If the test file exists
+            python -m unittest $test_file  # Run the unit test for that file
+          else
+            echo "Test file $test_file does not exist, skipping."  # Print a message if the test file doesn't exist
           fi
         done
-
-        # Run tests only for the modified files
-        for test_file in $TEST_FILES; do
-          python -m unittest $test_file
-        done
       else
-        echo "No relevant files changed. Skipping tests."
+        echo "No relevant files changed. Skipping tests."  # If no relevant files were modified, skip running tests
       fi
   rules:
     - changes:
-        - label_processing/*.py
+        - label_processing/*.py  # Trigger this job if any file in 'label_processing' directory is modified

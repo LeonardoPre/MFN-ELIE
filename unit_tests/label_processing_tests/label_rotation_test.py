@@ -2,9 +2,10 @@
 import unittest
 import numpy as np
 import os
-from label_processing.label_rotation import load_image, rotate_image
 
 # Import the necessary module from the 'label_processing' module package
+from label_processing.label_rotation import load_image, rotate_image
+
 class TestImageRotationModule(unittest.TestCase):
     """
     A test case for the image rotation functionality.

@@ -9,11 +9,19 @@ from unittest.mock import patch
 from label_processing.utils import *
 
 class TestUtilityFunctions(unittest.TestCase):
+    """Test suite for utility functions in the 'label_processing' module."""
 
     # Test check_dir function
     @patch('os.path.isdir')
     @patch('os.listdir')
     def test_check_dir(self, mock_listdir, mock_isdir):
+        """Test the check_dir function, which checks if a directory contains .jpg files.
+
+        This test verifies the following:
+        The function correctly handles valid directories containing .jpg files.
+        The function raises a FileNotFoundError when no .jpg files are present.
+        The function raises a FileNotFoundError for invalid directories.
+        """
         # Test with valid directory and jpg files
         mock_isdir.return_value = True
         mock_listdir.return_value = ['image1.jpg', 'image2.jpg']
@@ -35,6 +43,13 @@ class TestUtilityFunctions(unittest.TestCase):
 
     # Test generate_filename function
     def test_generate_filename(self):
+        """Test the generate_filename function that creates filenames based on input paths and an appendix.
+
+        This test checks the following cases:
+        If the function generates the correct filename by appending a string to the original path.
+        If the function works when a directory is provided instead of a file.
+        If the function adds the appropriate file extension when provided.
+        """
         # Test with a valid file path
         original_path = os.path.join(os.path.dirname(__file__), '../testdata/cropped_pictures/BLF1562(11)-2_L_label_typed_3_printed.jpg')  # Define the file path
         appendix = 'processed'
@@ -56,6 +71,12 @@ class TestUtilityFunctions(unittest.TestCase):
 
     # Test save_json function
     def test_save_json(self):
+        """Test the save_json function to save a dictionary to a JSON file.
+
+        This test checks:
+        If the function correctly saves data to a JSON file in the specified directory.
+        If the saved file exists and contains the expected data.
+        """
         # Create temporary directory to save the file
         with tempfile.TemporaryDirectory() as temp_dir:
             data = [{'ID': '123', 'text': 'example'}]
@@ -78,6 +99,13 @@ class TestUtilityFunctions(unittest.TestCase):
 
     # Test replace_nuri function
     def test_replace_nuri(self):
+        """Test the replace_nuri function, which replaces NURI patterns with URLs.
+
+        This test checks:
+        If the function correctly replaces NURI patterns like '_u_123abc' with the corresponding URL.
+        If the function handles Picturae NURI patterns correctly (e.g., '_u_abcdef123456.jpg').
+        If no NURI pattern results in no change to the text.
+        """
         # Test valid NURI format
         transcript = {'ID': '_u_123abc', 'text': 'Some text with _u_123abc'}
         result = replace_nuri(transcript)

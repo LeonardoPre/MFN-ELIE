@@ -1,3 +1,4 @@
+# Import third-party libraries
 import unittest
 import os
 from pathlib import Path
@@ -5,6 +6,8 @@ import pandas as pd
 import tensorflow as tf
 import os
 from tensorflow import keras
+
+# Import the necessary module from the 'label_processing' module package
 from label_processing.tensorflow_classifier import *
 
 class TestTFClassifier(unittest.TestCase):

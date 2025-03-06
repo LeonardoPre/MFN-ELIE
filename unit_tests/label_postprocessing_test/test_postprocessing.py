@@ -1,6 +1,9 @@
+# Import third-party libraries
 import unittest
 import json
 import os
+
+# Import the necessary module from the 'label_evaluation' module package
 from label_postprocessing.ocr_postprocessing import *
 
 class TestTextProcessing(unittest.TestCase):

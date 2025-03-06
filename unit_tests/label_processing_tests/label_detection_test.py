@@ -162,7 +162,6 @@ class TestSegmentationCropping(unittest.TestCase):
         
         self.assertEqual(len(df), len(crop_files))
 
-
     def test_image_loading(self):
         """
         Ensure the image loads properly before passing to the model.
