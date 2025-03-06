@@ -18,7 +18,7 @@ class TestImageProcessor(unittest.TestCase):
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
     # Ensure image_path is absolute to avoid confusion in CI/CD environments
-    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
+    image_path: Path = Path("../../builds/t3_S-4F2B/0/preuss.leonardo/python-label_processing/unit_tests/testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
 
     # Attempt to load image using OpenCV
     image = cv2.imread(str(image_path))
@@ -125,7 +125,7 @@ class TestImageProcessor(unittest.TestCase):
             True: Asserts that the output file exists after saving.
         """
         preprocessor = ImageProcessor.read_image(self.image_path)
-        path = "../testdata/output"
+        path = "../../testdata/output"
         expected_path = Path(f"{path}/{self.image_path.name}")
         preprocessor.save_image(path)
         self.assertTrue(expected_path.exists())
@@ -155,7 +155,7 @@ class TestTesseract(unittest.TestCase):
         image_path (Path): The file path to a sample image used for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
+    image_path: Path = Path("../../builds/t3_S-4F2B/0/preuss.leonardo/python-label_processing/unit_tests/testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
     image = cv2.imread(str(image_path))
 
     def setUp(self):
