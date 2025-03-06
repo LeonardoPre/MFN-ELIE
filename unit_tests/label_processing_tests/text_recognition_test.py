@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 from label_processing.text_recognition import ImageProcessor, Tesseract, Threshmode
 
-
 class TestImageProcessor(unittest.TestCase):
     """
     A test suite for the ImageProcessor class, which handles image processing tasks
@@ -15,7 +14,10 @@ class TestImageProcessor(unittest.TestCase):
         image_path (Path): The file path to a sample image used for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
+    # Ensure image_path is absolute to avoid confusion in CI/CD environments
+    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
+
+    # Attempt to load image using OpenCV
     image = cv2.imread(str(image_path))
 
     def setUp(self):
@@ -29,6 +31,17 @@ class TestImageProcessor(unittest.TestCase):
         Raises:
             ValueError: If the image fails to load (None).
         """
+        # Print the current working directory to help debug CI/CD issues
+        print(f"Current working directory: {os.getcwd()}")
+        
+        # Print the absolute path of the image file
+        print(f"Attempting to load image from: {self.image_path}")
+
+        # Verify that the image exists at the specified path
+        if not os.path.exists(self.image_path):
+            raise ValueError(f"Image file does not exist at path: {self.image_path}")
+        
+        # If the image fails to load, raise an exception
         if self.image is None:
             raise ValueError(f"Failed to load image at {self.image_path}")
         else:
@@ -139,7 +152,7 @@ class TestTesseract(unittest.TestCase):
         image_path (Path): The file path to a sample image used for testing.
         image (numpy.ndarray): The image loaded using OpenCV for testing.
     """
-    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg")
+    image_path: Path = Path("../testdata/not_empty/coll.mfn-berlin.de_u_1b0791__Crambidae_sp_label_typed_2.jpg").resolve()
     image = cv2.imread(str(image_path))
 
     def setUp(self):
@@ -153,6 +166,17 @@ class TestTesseract(unittest.TestCase):
         Raises:
             ValueError: If the image fails to load (None).
         """
+        # Print the current working directory to help debug CI/CD issues
+        print(f"Current working directory: {os.getcwd()}")
+        
+        # Print the absolute path of the image file
+        print(f"Attempting to load image from: {self.image_path}")
+
+        # Verify that the image exists at the specified path
+        if not os.path.exists(self.image_path):
+            raise ValueError(f"Image file does not exist at path: {self.image_path}")
+        
+        # If the image fails to load, raise an exception
         if self.image is None:
             raise ValueError(f"Failed to load image at {self.image_path}")
         else:
