@@ -36,15 +36,22 @@ function Feed() {
 
     const handleFolderBrowse = async (setPath, setFileCount) => {
         try {
-            const dirHandle = await window.showDirectoryPicker();
-            if (!dirHandle || dirHandle.kind !== "directory") return;
-
-            const folderPath = dirHandle.name;
-            const absolutePath = `/Users/Margot/Desktop/${folderPath}`;  //change that
-            
-            console.log("📂 Selected Folder:", absolutePath);
-            setPath(absolutePath);
-            fetchFileCount(absolutePath, setFileCount);
+            const input = document.createElement("input");
+            input.type = "file";
+            input.webkitdirectory = true;  // Allows selecting a folder
+            input.directory = true; 
+            input.addEventListener("change", (event) => {
+                if (event.target.files.length > 0) {
+                    // Get the full path of the selected folder from the first file
+                    const filePath = event.target.files[0].path;
+                    const folderPath = filePath.substring(0, filePath.lastIndexOf("/"));  // Extract folder path
+    
+                    console.log("📂 Selected Folder:", folderPath);
+                    setPath(folderPath);
+                    fetchFileCount(folderPath, setFileCount);  // Send full path to count files
+                }
+            });
+            input.click();
         } catch (error) {
             console.error("⚠️ Folder selection aborted:", error);
         }

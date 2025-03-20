@@ -338,3 +338,4 @@ data/*
 
 #venv
 >>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
+.qodo
