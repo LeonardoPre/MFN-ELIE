@@ -38,17 +38,18 @@ function Feed() {
         try {
             const input = document.createElement("input");
             input.type = "file";
-            input.webkitdirectory = true;  // Allows selecting a folder
-            input.directory = true; 
+            input.webkitdirectory = true;  // Allows folder selection
             input.addEventListener("change", (event) => {
                 if (event.target.files.length > 0) {
-                    // Get the full path of the selected folder from the first file
-                    const filePath = event.target.files[0].path;
-                    const folderPath = filePath.substring(0, filePath.lastIndexOf("/"));  // Extract folder path
-    
-                    console.log("📂 Selected Folder:", folderPath);
-                    setPath(folderPath);
-                    fetchFileCount(folderPath, setFileCount);  // Send full path to count files
+                    const file = event.target.files[0];  // First file in the selected folder
+                    if (file.path) {  // Ensure path exists before using substring()
+                        const folderPath = file.path.substring(0, file.path.lastIndexOf("/")); 
+                        console.log("📂 Selected Folder:", folderPath);
+                        setPath(folderPath);
+                        fetchFileCount(folderPath, setFileCount);
+                    } else {
+                        console.error("⚠️ ERROR: Folder path is undefined.");
+                    }
                 }
             });
             input.click();
