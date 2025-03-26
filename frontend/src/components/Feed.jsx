@@ -89,7 +89,11 @@ function Feed() {
                 if (done) break;
 
                 const text = decoder.decode(value);
-                setProgress((prev) => [...prev, text]);
+                // Split by "☞" and format each step
+                const steps = text.split("☞").filter(step => step.trim() !== "");
+                steps.forEach((step) => {
+                    setProgress((prev) => [...prev, `☞ ${step.trim()}`]);
+                });
 
                 const match = text.match(/\((\d+)%\)/);
                 if (match) {
@@ -98,7 +102,7 @@ function Feed() {
                 }
             }
 
-            //setProgress((prev) => [...prev, "✅ Pipeline completed successfully!"]);
+            // setProgress((prev) => [...prev, "✅ Pipeline completed successfully!"]);
         } catch (error) {
             console.error("Error running pipeline:", error);
             setProgress((prev) => [...prev, "❌ Pipeline failed!"]);
