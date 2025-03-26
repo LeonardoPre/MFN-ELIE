@@ -38,11 +38,11 @@ function Feed() {
         try {
             const input = document.createElement("input");
             input.type = "file";
-            input.webkitdirectory = true;  // Allows folder selection
+            input.webkitdirectory = true;
             input.addEventListener("change", (event) => {
                 if (event.target.files.length > 0) {
-                    const file = event.target.files[0];  // First file in the selected folder
-                    if (file.path) {  // Ensure path exists before using substring()
+                    const file = event.target.files[0];
+                    if (file.path) {
                         const folderPath = file.path.substring(0, file.path.lastIndexOf("/")); 
                         console.log("📂 Selected Folder:", folderPath);
                         setPath(folderPath);
@@ -89,7 +89,6 @@ function Feed() {
                 if (done) break;
 
                 const text = decoder.decode(value);
-                // Split by "☞" and format each step
                 const steps = text.split("☞").filter(step => step.trim() !== "");
                 steps.forEach((step) => {
                     setProgress((prev) => [...prev, `☞ ${step.trim()}`]);
