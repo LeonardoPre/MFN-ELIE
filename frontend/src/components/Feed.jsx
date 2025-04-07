@@ -101,7 +101,7 @@ function Feed() {
                 }
             }
 
-            // setProgress((prev) => [...prev, "✅ Pipeline completed successfully!"]);
+            setProgress((prev) => [...prev, "✅ Pipeline completed successfully!"]);
         } catch (error) {
             console.error("Error running pipeline:", error);
             setProgress((prev) => [...prev, "❌ Pipeline failed!"]);
