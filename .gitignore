@@ -330,12 +330,25 @@ testdata/output/*
 
 label_processing/label_processing.egg-info/
 
-<<<<<<< HEAD
 .DS_Store
 .venv*
-=======
 data/*
 
 #venv
->>>>>>> 4588d0e (had to update stuff in order to run it in a docker container)
 .qodo
+
+# Ignore node_modules
+node_modules/
+
+# Ignore logs
+*.log
+
+# Ignore build directories
+dist/
+build/
+
+# Ignore temporary files
+*.tmp
+*.swp
+
+

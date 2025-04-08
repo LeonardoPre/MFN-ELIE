@@ -1,7 +1,8 @@
 # Import third-party libraries
 import json
-import re
+import nltk
 from nltk import word_tokenize
+nltk.download('punkt', quiet=True)
 import string
 import pandas as pd
 from typing import List, Dict

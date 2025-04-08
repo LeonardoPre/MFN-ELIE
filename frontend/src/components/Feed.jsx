@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Box, Typography, Button, TextField, Paper, LinearProgress } from "@mui/material";
-import Layout from "./Layout";  
+import Layout from "./Layout";
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function Feed() {
     const [inputPath, setInputPath] = useState("");
@@ -42,21 +44,25 @@ function Feed() {
             input.addEventListener("change", (event) => {
                 if (event.target.files.length > 0) {
                     const file = event.target.files[0];
-                    if (file.path) {
-                        const folderPath = file.path.substring(0, file.path.lastIndexOf("/")); 
-                        console.log("📂 Selected Folder:", folderPath);
-                        setPath(folderPath);
-                        fetchFileCount(folderPath, setFileCount);
-                    } else {
-                        console.error("⚠️ ERROR: Folder path is undefined.");
-                    }
+                    const folderPath = file.webkitRelativePath
+                        ? file.webkitRelativePath.substring(0, file.webkitRelativePath.lastIndexOf("/"))
+                        : ""; // Get the directory part of the file path
+                    
+                    // If webkitRelativePath is available, we simulate full path behavior
+                    const fullFolderPath = "/Users/Margot/Desktop/" + folderPath; // You can customize this for your system
+                    console.log("📂 Selected Folder:", fullFolderPath);
+    
+                    setPath(fullFolderPath);
+                    fetchFileCount(fullFolderPath, setFileCount);
+                } else {
+                    console.error("⚠️ ERROR: Folder path is undefined.");
                 }
             });
             input.click();
         } catch (error) {
             console.error("⚠️ Folder selection aborted:", error);
         }
-    };
+    };    
 
     const runPipeline = async (pipeline) => {
         if (!inputPath || !outputPath) {
@@ -69,10 +75,10 @@ function Feed() {
         setProgressValue(0);
     
         console.log(`🚀 Sending Pipeline: ${pipeline}`);
-
+    
         try {
             const response = await fetch("http://127.0.0.1:5001/run_pipeline", {
-                method: "POST",  
+                method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     input_dir: inputPath,
@@ -80,33 +86,38 @@ function Feed() {
                     pipeline: pipeline
                 }),
             });
-
+    
             const reader = response.body.getReader();
             const decoder = new TextDecoder("utf-8");
-
+    
+            let text = "";
             while (true) {
                 const { done, value } = await reader.read();
                 if (done) break;
-
-                const text = decoder.decode(value);
+    
+                text += decoder.decode(value);
                 const steps = text.split("☞").filter(step => step.trim() !== "");
-                steps.forEach((step) => {
+    
+                // Loop through each step and update state one by one
+                for (const step of steps) {
                     setProgress((prev) => [...prev, `☞ ${step.trim()}`]);
-                });
-
+                    await delay(1000);  // 1-second delay between steps
+                }
+    
+                // Update the progress percentage
                 const match = text.match(/\((\d+)%\)/);
                 if (match) {
                     const percentage = parseInt(match[1]);
                     setProgressValue(percentage);
                 }
             }
-
+    
             setProgress((prev) => [...prev, "✅ Pipeline completed successfully!"]);
         } catch (error) {
             console.error("Error running pipeline:", error);
             setProgress((prev) => [...prev, "❌ Pipeline failed!"]);
         }
-
+    
         setLoading(false);
     };
 
