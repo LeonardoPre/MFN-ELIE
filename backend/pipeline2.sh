@@ -29,7 +29,6 @@ check_command  # Ensure Python is available
 output_dir="$1"
 mkdir -p "$output_dir"
 outlog="${output_dir}/out.log"
-errlog="${output_dir}/err.log"
 echo "Pipeline started at $(date)" > "$outlog"
 echo "Errors" > "$errlog"
 

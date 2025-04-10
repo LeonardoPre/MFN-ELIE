@@ -29,7 +29,6 @@ check_command
 output_dir="$1"
 mkdir -p "$output_dir"
 outlog="${output_dir}/out.log"
-errlog="${output_dir}/err.log"
 echo "Logs" > "$outlog"
 echo "Errors" > "$errlog"
 
