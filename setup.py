@@ -7,14 +7,14 @@ with open("README.rst", "r") as fh:
 
 # Read the requirements from the requirements.txt file
 with open("requirements.txt") as f:
-    install_requires = f.read().splitlines()
+    install_requires = [line.strip() for line in f if line.strip() and not line.startswith("#")]
 
 # Setup configuration
 setup(
     name='Entomological Label Information Extraction',
     version='1.1',
     description='Package for specimen label information extraction and processing',
-    packages=find_packages(),  # Automatically find packages in the project
+    packages=find_packages(),
     classifiers=[
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.9",
@@ -23,7 +23,8 @@ setup(
     ],
     scripts=[script for script in glob.glob("scripts/*/*.py") if "__init__" not in script],
     long_description=long_description,
-    long_description_content_type="text/markdown",
+    long_description_content_type="text/x-rst",
     platforms=['any'],
-    install_requires=install_requires,  # Use the requirements from requirements.txt
+    install_requires=install_requires,
+    python_requires=">=3.9",
 )
