@@ -19,15 +19,17 @@ Features
 - **Efficiency:** Streamlines entomology label digitalisation, saving time and resources.
 
 For more detailed insights into the methodology, please refer to the forthcoming paper: `Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels`_
+Or see our `documentation`_.
 
 .. _Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels: https://biss.pensoft.net/article/112466/
+.. _documentation: https://python-label-processing.readthedocs.io/en/latest/index.html
 
 Installation
 ------------
 1. Create a python environment with python 3.10 (e.g. with conda). On newer python versions some of the dependencies might not work.
    This can be done with conda like this:
 
-   ``conda create --name mfnb python=3.10``
+   ``conda create --name ELIE python=3.10``
 
 2. Clone the repository:
 
