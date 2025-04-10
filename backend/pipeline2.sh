@@ -30,7 +30,6 @@ output_dir="$1"
 mkdir -p "$output_dir"
 outlog="${output_dir}/out.log"
 echo "Pipeline started at $(date)" > "$outlog"
-echo "Errors" > "$errlog"
 
 script_dir="$(cd "$(dirname "$0")/../scripts/processing" && pwd)"
 script_dir_post="$(cd "$(dirname "$0")/../scripts/postprocessing" && pwd)"

@@ -30,7 +30,6 @@ output_dir="$1"
 mkdir -p "$output_dir"
 outlog="${output_dir}/out.log"
 echo "Logs" > "$outlog"
-echo "Errors" > "$errlog"
 
 # Define script directory relative to this script's location
 script_dir="$(cd "$(dirname "$0")/../scripts/processing" && pwd)"
