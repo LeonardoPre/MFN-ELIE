@@ -50,6 +50,13 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        '-c', '--classes_path',
+        type=str,
+        required=True,
+        help=('Path to the classes file.')
+    )
+
+    parser.add_argument(
         '-o', '--out_dir',
         type=str,
         default=os.getcwd(),
