@@ -1,260 +1,193 @@
-# Import third-party libraries
-import gensim
-import json
-import string
 import argparse
 import os
-from typing import Union
+import json
+import string
 import time
-
-import plotly.express as px
-
-from gensim.models import Word2Vec
-from nltk import word_tokenize
-from sklearn.manifold import TSNE
-
+import warnings
 import pandas as pd
 import numpy as np
+import gensim
+from nltk import word_tokenize
+from sklearn.manifold import TSNE
+import plotly.express as px
+from typing import Union, List, Dict
 
-# Suppress warning messages during execution
-import warnings
+# Suppress warnings for cleaner output
 warnings.filterwarnings('ignore')
 
 
 def parse_arguments() -> argparse.Namespace:
     """
-    Parse command-line arguments using argparse.
-
-    Returns:
-        argparse.Namespace: Parsed command-line arguments.
+    Parses command-line arguments for cluster visualization.
     """
-    usage = 'cluster_eval.py [-h] \
-    -gt <ground truth ocr output> -c <cluster output>  -o <path to output directory> -s <cluster size>'
     parser = argparse.ArgumentParser(
-        description="Script for visualizing cluster data.",
-        add_help = False,
-        usage = usage)
-
-    parser.add_argument(
-        '-c', '--cluster_tsv',
-        metavar='',
-        type=str,
-        required=True,
-        help=('Path to cluster TSV file.')
+        description="Cluster visualization using t-SNE based on tokenized text",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-
-    parser.add_argument(
-        '-gt', '--ground_truth',
-        metavar='',
-        type=str,
-        default=None,
-        help=('Path to ground truth JSON file')
-    )
-
-    parser.add_argument(
-        '-s', '--cluster_size',
-        metavar='',
-        type=int,
-        default = 1,
-        help=('Minimal number of labels the cluster must have to be plotted.')
-    )
+    parser.add_argument('-c', '--cluster_csv', required=True, help='Path to cluster CSV file')
+    parser.add_argument('-gt', '--ground_truth', required=True, help='Path to ground truth JSON file')
+    parser.add_argument('-o', '--out_dir', default='outputs', help='Directory to save output files')
+    parser.add_argument('-s', '--cluster_size', type=int, default=1, help='Minimum cluster size to be plotted')
+    parser.add_argument('--verbose', action='store_true', help='Enable verbose logging')
     return parser.parse_args()
 
 
 def is_word(token: str) -> bool:
     """
-    Check if a token is a valid word.
-
-    Args:
-        token (str): The token to check.
-
-    Returns:
-        bool: True if the token is a valid word, False otherwise.
+    Checks whether a token is a valid word (not punctuation or too short).
     """
-    if token not in string.punctuation and not token.isspace():
-        if len(token) >= 3:
-            return True
+    return token not in string.punctuation and not token.isspace() and len(token) >= 3
 
 
-def build_word_vectors(labels: list[dict[str, str]], ground_truth: bool = True) -> tuple[Word2Vec, list[dict[str, Union[str, list[str]]]]]:
+def tokenize_text(labels: Union[List[Dict[str, str]], Dict[str, tuple[str, str]]], ground_truth: bool) -> List[Dict[str, Union[str, List[str]]]]:
     """
-    Build word vectors for labels.
-
-    Args:
-        labels (List[Dict[str, str]]): List of label objects containing text.
-        ground_truth (bool): Flag indicating if labels are ground truth. Defaults to True.
-
-    Returns:
-        Tuple[Word2Vec, List[Dict[str, Union[str, List[str]]]]]: 
-            Word2Vec model trained on label tokens.
-            List of tokenized labels with associated IDs.
+    Tokenizes and lowercases text fields from labels.
     """
-    tokenized_labels = []
-    if ground_truth:
-        for label in labels:
-            tokens = [token.lower() for token in word_tokenize(label["text"]) if is_word(token)]
-            tokenized_label = {"ID": label["ID"], "tokens": tokens}
-            tokenized_labels.append(tokenized_label)
-    else:
-        print('Not gr')
-        for label in labels.keys():
-            tokens = [token.lower() for token in word_tokenize(labels[label][1]) if is_word(token)]
-            if len(tokens) > 0:
-                tokenized_label = {"ID": label, "tokens": tokens}
-                tokenized_labels.append(tokenized_label)
-
-    model = gensim.models.Word2Vec([label["tokens"] for label in tokenized_labels], min_count=1, vector_size=100,
-                                   window=2, sg=1)
-    return model, tokenized_labels
-
-
-def build_mean_label_vector(model: Word2Vec, labels: list[dict[str, Union[str, list[str]]]]) -> dict[str, np.ndarray]:
-    """
-    Build a vector for a label by taking the mean of word vectors.
-
-    Args:
-        model (Word2Vec): Word2Vec model.
-        labels (List[Dict[str, Union[str, List[str]]]]): List of tokenized labels with associated IDs.
-
-    Returns:
-        Dict[str, np.ndarray]: Dictionary mapping label IDs to their mean vectors.
-    """
-    labels_vectors = {}
+    tokenized = []
     for label in labels:
-        mean_vector = np.mean([model.wv[token] for token in label["tokens"]], axis=0)
-        labels_vectors[label["ID"]] = mean_vector
-    return labels_vectors
+        text = label["text"] if ground_truth else label[1]
+        tokens = [token.lower() for token in word_tokenize(text) if is_word(token)]
+        if tokens:
+            tokenized.append({"ID": label["ID"] if ground_truth else label[0], "tokens": tokens})
+    return tokenized
 
 
-def load_json(file: str) -> dict:
+def build_word_vectors(labels, ground_truth) -> tuple[gensim.models.Word2Vec, List[Dict[str, Union[str, List[str]]]]]:
     """
-    Load data from a JSON file.
-
-    Args:
-        file (str): Path to the JSON file.
-
-    Returns:
-        Dict: Loaded JSON data.
+    Builds a Word2Vec model from the tokenized labels.
     """
-    with open(file, 'r') as f:
-        data = json.load(f)
-    return data
+    tokenized = tokenize_text(labels, ground_truth)
+    model = gensim.models.Word2Vec(
+        [label["tokens"] for label in tokenized],
+        vector_size=100, window=2, min_count=1, sg=1
+    )
+    return model, tokenized
 
 
-def load_tsv_and_convert_to_json(file: str) -> dict:
+def build_mean_label_vector(model, labels) -> tuple[Dict[str, np.ndarray], List[str]]:
     """
-    Load data from a TSV file and convert it to JSON.
-
-    Args:
-        file (str): Path to the TSV file.
-
-    Returns:
-        Dict: Converted JSON data.
+    Computes the mean vector for each label using the Word2Vec model.
+    Also tracks labels that have no valid tokens (and thus no vector).
     """
-    data = pd.read_csv(file, sep='\t', header=None)
-    json_data = {}
-    for index, row in data.iterrows():
-        json_data[str(index)] = row.to_list()
-    return json_data
+    vectors = {}
+    skipped_ids = []
 
-
-def count_cluster_size(vectors: dict, all_labels: dict) -> dict:
-    """
-    Count the size of each cluster.
-
-    Args:
-        vectors (Dict): Dictionary of label vectors.
-        all_labels (Dict): Dictionary of all labels.
-
-    Returns:
-        Dict: Dictionary mapping cluster IDs to their sizes.
-    """
-    cluster_counts = {}
-    for file_id in vectors:
-        cluster = all_labels[file_id][0]
-        if cluster in cluster_counts:
-            cluster_counts[cluster] += 1
+    for label in labels:
+        tokens = [t for t in label["tokens"] if t in model.wv]
+        if tokens:
+            vectors[label["ID"]] = np.mean([model.wv[t] for t in tokens], axis=0)
         else:
-            cluster_counts[cluster] = 1
-    return cluster_counts
+            skipped_ids.append(label["ID"])
+    return vectors, skipped_ids
 
 
-def main(ground_truth: str, clusters_file: str, out_dir: str, cluster_size: int):
+def load_json(path: str) -> List[Dict[str, str]]:
     """
-    Main function for processing label data, performing T-SNE dimensionality reduction, and saving a scatter plot.
-
-    Args:
-        ground_truth (str): Path to the ground truth JSON file.
-        clusters_file (str): Path to the cluster TSV file.
-        out_dir (str): Directory where the scatter plot image will be saved.
-        cluster_size (int): The minimal size of cluster that will be plotted.
+    Loads the ground truth JSON file.
     """
-    start_time = time.time()
-    if ground_truth is not None:
-        try:
-            labels = load_json(ground_truth)
-            clusters = load_tsv_and_convert_to_json(clusters_file)
-            model1, tokens = build_word_vectors(labels, ground_truth=True)
-        except Exception as e:
-            print(f"Error loading ground truth data: {e}")
-            return
-    else:
-        try:
-            labels = load_tsv_and_convert_to_json(clusters_file)
-            clusters = labels
-            model1, tokens = build_word_vectors(labels, ground_truth=False)
-        except Exception as e:
-            print(f"Error loading cluster data: {e}")
-            return
+    with open(path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    return [entry for entry in data if isinstance(entry, dict) and "ID" in entry and "text" in entry]
 
-    label_vectors = build_mean_label_vector(model1, tokens)
-    cluster_counts = count_cluster_size(label_vectors, labels)
 
-    clusters_to_plot = [cluster for cluster, count in cluster_counts.items() if count >= cluster_size]
+def load_cluster_csv(path: str) -> Dict[str, List[str]]:
+    """
+    Loads cluster assignments from a CSV file.
+    """
+    df = pd.read_csv(path, sep=';')
+    return {
+        str(row["ID"]).strip(): [str(row["Cluster_ID"]), str(row["Transcript"])]
+        for _, row in df.iterrows()
+        if not pd.isna(row["Transcript"]) and not pd.isna(row["Cluster_ID"])
+    }
 
-    filtered_label_vectors = {file_id: vector for file_id, vector in label_vectors.items() if
-                              labels[file_id][0] in clusters_to_plot}
-    clusters_sorted = [labels[file_id][0] for file_id in filtered_label_vectors]
-    label_ids = [file_id for file_id in filtered_label_vectors]  # extract label IDs
-    tokens_list = [labels[file_id][1] for file_id in filtered_label_vectors]  # extract tokens
-    data = np.array(list(filtered_label_vectors.values()))
 
-    tsne = TSNE(n_components=2, verbose=1, perplexity=40, n_iter=300)
-    tsne_results = tsne.fit_transform(data)
+def plot_tsne(label_vectors: Dict[str, np.ndarray], clusters: Dict[str, List[str]], out_path: str, verbose: bool, skipped_ids: List[str]):
+    """
+    Generates and saves a t-SNE scatter plot with cluster coloring and hover text.
+    Also includes skipped labels (no vectors) as a separate "No vector" cluster.
+    """
+    # Add zero-vectors for skipped labels
+    for sid in skipped_ids:
+        label_vectors[sid] = np.zeros(100)  # Same vector size as Word2Vec
+        clusters[sid] = ["No vector", "(no valid text)"]
 
-    df = pd.DataFrame()
-    df['tsne-2d-one'] = tsne_results[:, 0]
-    df['tsne-2d-two'] = tsne_results[:, 1]
-    df['y'] = clusters_sorted
-    df['label_id'] = label_ids  # add label IDs to df
-    df['tokens'] = tokens_list  # add tokens to df
+    vectors = np.array(list(label_vectors.values()))
+    ids = list(label_vectors.keys())
+    cluster_ids = [clusters[i][0] if i in clusters else "Unassigned" for i in ids]
+    transcripts = [clusters[i][1] if i in clusters else "(no text found)" for i in ids]
 
-    # create an interactive scatter plot using plotly express
+    tsne = TSNE(n_components=2, random_state=42)
+    tsne_results = tsne.fit_transform(vectors)
+
+    df = pd.DataFrame(tsne_results, columns=['x', 'y'])
+    df["label"] = ids
+    df["cluster"] = cluster_ids
+    df["text"] = transcripts
+
     fig = px.scatter(
-        df, x="tsne-2d-one", y="tsne-2d-two", color="y",
-        hover_name="label_id",
-        hover_data=["tokens"],
+        df,
+        x="x",
+        y="y",
+        color="cluster",
+        hover_data=["label", "text"],
+        title="t-SNE Cluster Visualization for MfN_LEP_SEASIA"
     )
+    fig.write_html(out_path)
 
-    fig.update_layout(
-        title="Label Data T-SNE projection",
-        legend=dict(x=1.15, y=1.5),
-    )
+    if verbose:
+        print(f"✅ t-SNE plot saved at {out_path}")
+        print(f"⚠️ Skipped {len(skipped_ids)} labels with no vector:")
+        for i in skipped_ids[:10]:  # Show up to 10 skipped
+            print(f"  - {i}")
+        if len(skipped_ids) > 10:
+            print(f"  ... and {len(skipped_ids) - 10} more.")
 
-    if not os.path.exists(out_dir):
-        os.makedirs(out_dir)
+    return fig
 
-    filename = os.path.join(out_dir, "cluster_plot.html")
+
+def main(args):
+    """
+    Main entry point for clustering visualization.
+    Loads data, trains embeddings, computes vectors, runs t-SNE, and saves plot.
+    """
+    os.makedirs(args.out_dir, exist_ok=True)
+    start_time = time.time()
+
     try:
-        fig.write_html(filename)
-        print(f"\nThe interactive scatter plot has been successfully saved in {out_dir}")
+        if args.verbose:
+            print(f"📥 Loading data...")
+
+        gt_data = load_json(args.ground_truth)
+        cluster_data = load_cluster_csv(args.cluster_csv)
+
+        # Normalize keys
+        gt_dict = {entry["ID"].strip(): (None, entry["text"]) for entry in gt_data}
+        cluster_data = {k.strip(): v for k, v in cluster_data.items()}
+
+        # Merge cluster IDs into GT labels
+        for label_id in gt_dict:
+            if label_id in cluster_data:
+                gt_dict[label_id] = (cluster_data[label_id][0], gt_dict[label_id][1])
+
+        label_list = [{"ID": k, "text": v[1]} for k, v in gt_dict.items()]
+
+        if args.verbose:
+            print(f"🧠 Building Word2Vec model on {len(label_list)} labels...")
+
+        model, tokenized = build_word_vectors(label_list, ground_truth=True)
+        mean_vectors, skipped_ids = build_mean_label_vector(model, tokenized)
+
+        out_path = os.path.join(args.out_dir, "cluster_visualization.html")
+        plot_tsne(mean_vectors, cluster_data, out_path, args.verbose, skipped_ids)
+
+        if args.verbose:
+            print(f"⏱ Finished in {time.time() - start_time:.2f}s")
+
     except Exception as e:
-        print(f"Error saving plot: {e}")
-    
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
+        print(f"❌ Error: {e}")
+
 
 if __name__ == "__main__":
     args = parse_arguments()
-    exit(main(args.ground_truth, args.cluster_tsv, args.out_dir, args.cluster_size))
+    main(args)

@@ -1,86 +1,91 @@
 #!/usr/bin/env python3
-# Import the necessary module from the 'label_processing' module package
+
+# Internal module import
 import label_processing.tensorflow_classifier
 
-# Import third party libraries
+# Standard libraries
 import argparse
 import os
 import warnings
 import time
+import logging
+import sys
 
-# Suppress warning messages during execution
+# Suppress warnings
 warnings.filterwarnings('ignore')
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='[%(levelname)s] %(message)s')
 
 
 def parse_arguments() -> argparse.Namespace:
     """
-    Parse command-line arguments using argparse.
+    Parse command-line arguments for the classification script.
 
     Returns:
         argparse.Namespace: Parsed command-line arguments.
     """
-    usage = 'classifiers.py [-h] -m <model number> -j <path to jpgs> -o <path to outputs>'
-    
-    # Define command-line arguments and their descriptions
-    parser = argparse.ArgumentParser(
-        description="Execute the tensorflow_classifier.py module.",
-        add_help = False,
-        usage = usage)
+    usage = 'python classifiers.py -m 1 -j ./images -o ./outputs'
 
-    parser.add_argument(
-            '-h','--help',
-            action='help',
-            help='Description of the command-line arguments.'
-            )
+    parser = argparse.ArgumentParser(
+        description="Classify JPEG images using a pre-trained TensorFlow model.",
+        usage=usage,
+        add_help=False,
+        formatter_class=argparse.RawTextHelpFormatter
+    )
+
+    parser.add_argument('-h', '--help', action='help', help='Show this help message and exit.')
 
     parser.add_argument(
         '-m', '--model',
         type=int,
         choices=range(1, 4),
-        help=('Write the number of the selected classifier model:\n'
-             '1: identifier or not_identifier\n'
-             '2: handwritten or printed\n'
-             '3: multi label image or single label image')
+        help=(
+            'Select a built-in classifier model:\n'
+            '  1: identifier / not_identifier\n'
+            '  2: handwritten / printed\n'
+            '  3: multi-label / single-label'
+        )
     )
 
     parser.add_argument(
         '-p', '--model_path',
         type=str,
-        help=("Provide a path to the selected model file, instead of the default models.")
+        help='Path to a custom TensorFlow model.'
     )
 
     parser.add_argument(
         '-c', '--classes_path',
         type=str,
-        required=True,
-        help=('Path to the classes file.')
-    )
-
-    parser.add_argument(
-        '-o', '--out_dir',
-        type=str,
-        default=os.getcwd(),
-        help=('Directory to store outputs: classified pictures and CSV (default: current working directory).')
+        help='Path to a file containing class names (required with --model_path).'
     )
 
     parser.add_argument(
         '-j', '--jpg_dir',
         type=str,
         required=True,
-        help=('Directory where the inputs (JPEG images) are stored.')
+        help='Directory containing input JPEG images.'
+    )
+
+    parser.add_argument(
+        '-o', '--out_dir',
+        type=str,
+        default=os.getcwd(),
+        help='Directory to store outputs (default: current working directory).'
     )
 
     return parser.parse_args()
 
-def get_model_path(model_int: int) -> str:
+
+def resolve_default_model_path(model_int: int) -> str:
     """
-    Retrieve the path to the selected model based on the model number.
-    
+    Get the default model path based on model number.
+
     Args:
-        model_int (int): The selected model number.
-    
+        model_int (int): Model number (1-3)
+
     Returns:
-        str: Absolute path to the selected model file.
+        str: Absolute path to the default model
     """
     script_dir = os.path.dirname(__file__)
     model_paths = {
@@ -88,17 +93,22 @@ def get_model_path(model_int: int) -> str:
         2: "../../models/label_classifier_hp",
         3: "../../models/label_classifier_multi_single"
     }
-    return os.path.abspath(os.path.join(script_dir, model_paths.get(model_int, "")))
 
-def get_class_names(model_int: int) -> list:
+    model_rel_path = model_paths.get(model_int)
+    if not model_rel_path:
+        raise ValueError(f"No default model path found for model {model_int}")
+    return os.path.abspath(os.path.join(script_dir, model_rel_path))
+
+
+def get_class_names_by_model(model_int: int) -> list[str]:
     """
-    Retrieve class names based on the model number.
-    
+    Return default class names for the selected model number.
+
     Args:
-        model_int (int): The selected model number.
-    
+        model_int (int): Model number (1-3)
+
     Returns:
-        list: List of class names for the selected model.
+        list[str]: Class labels
     """
     class_names = {
         1: ["not_identifier", "identifier"],
@@ -107,57 +117,75 @@ def get_class_names(model_int: int) -> list:
     }
     return class_names.get(model_int)
 
-def get_class_names_path(classes_path):
+
+def load_class_names_from_file(path: str) -> list[str]:
     """
-    Get the class names based on the model path.
+    Load class names from a text file (one per line).
 
     Args:
-        path (str): Path to the selected model file.
+        path (str): Path to the class names file.
 
     Returns:
-        list: List with the selected classes.
+        list[str]: List of class names.
     """
-    with open(classes_path, "r") as f:
-        class_names = f.read().splitlines()
-    return class_names
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Classes file not found at: {path}")
+    with open(path, "r") as f:
+        return f.read().splitlines()
 
 
-def main():
+def main() -> None:
     """
-    Main function to execute the script. Parses arguments, loads the model, performs classification,
-    and saves the results.
+    Main function to execute classification using a TensorFlow model.
     """
     start_time = time.time()
     args = parse_arguments()
-    print(args.model)
-    #handle model path
-    if not args.model_path and args.model:
-        model_path = get_model_path(args.model)
-    elif not args.model and args.model_path and args.classes_path:
-        model_path = args.model_path
-    else:
-        raise ValueError("Please provide either a model number or a model path together with a class names path.")
 
+    # Validate input JPEG directory
+    if not os.path.isdir(args.jpg_dir):
+        raise NotADirectoryError(f"JPEG input directory does not exist: {args.jpg_dir}")
+
+    # Determine model path and class names
     if args.model:
-        class_names = get_class_names(args.model)
+        model_path = resolve_default_model_path(args.model)
+        class_names = get_class_names_by_model(args.model)
+        if not class_names:
+            raise ValueError(f"No class names found for model {args.model}")
+    elif args.model_path and args.classes_path:
+        model_path = args.model_path
+        if not os.path.exists(model_path):
+            raise FileNotFoundError(f"Model path does not exist: {model_path}")
+        class_names = load_class_names_from_file(args.classes_path)
     else:
-        class_names = get_class_names_path(args.classes_path)
-    
-    jpeg_dir = args.jpg_dir
-    out_dir = args.out_dir
+        raise ValueError("You must provide either a model number (-m) or a model path (-p) with a class names file (-c).")
 
-    # Call the Model
+    # Load model
+    logging.info("Loading model...")
     model = label_processing.tensorflow_classifier.get_model(model_path)
 
-    # Model Predictions and save CSV
-    df = label_processing.tensorflow_classifier.class_prediction(model, class_names, jpeg_dir, out_dir=out_dir)
+    # Predict and save results
+    logging.info("Classifying images...")
+    df = label_processing.tensorflow_classifier.class_prediction(
+        model=model,
+        class_names=class_names,
+        jpeg_dir=args.jpg_dir,
+        out_dir=args.out_dir
+    )
 
-    # Save classified pictures
-    label_processing.tensorflow_classifier.filter_pictures(jpeg_dir, df, out_dir=out_dir)
+    logging.info("Saving classified images...")
+    label_processing.tensorflow_classifier.filter_pictures(
+        jpeg_dir=args.jpg_dir,
+        df=df,
+        out_dir=args.out_dir
+    )
 
-    end_time = time.time()
-    duration = end_time - start_time
-    print(f"Total time taken: {duration} seconds")
+    duration = time.time() - start_time
+    logging.info(f"Classification completed in {duration:.2f} seconds.")
+
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as e:
+        logging.error(f"Error: {e}")
+        sys.exit(1)
