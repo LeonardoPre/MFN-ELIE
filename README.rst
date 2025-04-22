@@ -34,37 +34,37 @@ Installation
 
 .. code-block:: console
 
-conda create –name ELIE python=3.10
-conda activate ELIE
+  conda create –name ELIE python=3.10
+  conda activate ELIE
 
 
 2. Clone the repository:
 
 .. code-block:: console
 
-git clone https://github.com/MfN-Berlin/label_processing.git
-cd label_processing
+  git clone https://github.com/MfN-Berlin/label_processing.git
+  cd label_processing
 
 
 3. Install the package:
 
 .. code-block:: console
 
-pip install .
+  pip install .
 
 
 4. Install Tesseract (optional, required if using Tesseract OCR):
 
 - **Ubuntu/Debian**:
 
- .. code-block:: console
+.. code-block:: console
 
   sudo apt install tesseract-ocr
 
 - **macOS**:
 
-  .. code-block:: console
-  
+.. code-block:: console
+
   brew install tesseract
 
 
@@ -107,13 +107,13 @@ To enhance QR code detection using `zbar`, install the following dependencies:
 
 .. code-block:: console
 
-brew install zbar
+  brew install zbar
 
 - **Linux**:
 
 .. code-block:: console
 
-sudo apt-get install libzbar0
+  sudo apt-get install libzbar0
 
 On Windows, zbar is already bundled with the Python binaries.
 
@@ -136,13 +136,13 @@ From the root directory:
 
 .. code-block:: console
 
-docker compose -f .yaml up –build
+  docker compose -f .yaml up –build
 
 - **macOS**:
 
 .. code-block:: console
-  
-docker-compose -f .yaml up –build
+
+  ocker-compose -f .yaml up –build
 
 Shared volumes are handled via the `data/` directory.
 
