@@ -10,7 +10,7 @@ Overview
 
 This package provides a modular framework for the **semi-automated processing of entomological specimen labels**. 
 It uses artificial intelligence to perform **label detection, classification, rotation correction, OCR, and clustering** laying the groundwork for comprehensive information extraction. 
-It is designed to work in conjunction with the [`python-mfnb`](https://github.com/MfN-Berlin/python-mfnb) package for downstream clustering tasks.
+It is designed to work in conjunction with the [`python-mfnb]<https://github.com/MfN-Berlin/python-mfnb>`_ package for downstream clustering tasks.
 
 Key Features
 ------------
@@ -34,14 +34,12 @@ Installation
 ```
 conda create –name ELIE python=3.10
 conda activate ELIE
-```
 
 2. Clone the repository:
 
 ```
 git clone https://github.com/MfN-Berlin/label_processing.git
 cd label_processing
-```
 
 3. Install the package:
 
@@ -52,10 +50,13 @@ pip install .
 4. Install Tesseract (optional, required if using Tesseract OCR):
 
 - **Ubuntu/Debian**:
+
   ```
   sudo apt install tesseract-ocr
   ```
+
 - **macOS**:
+
   ```
   brew install tesseract
   ```
@@ -121,13 +122,11 @@ From the root directory:
 
 ```
 docker compose -f .yaml up –build
-```
 
 - **macOS**:
 
 ```
 docker-compose -f .yaml up –build
-```
 
 Shared volumes are handled via the `data/` directory.
 
@@ -138,5 +137,3 @@ For questions or contributions, please contact:
 
 - **Margot Belot** – margot.belot@mfn.berlin  
 - **Leonardo Preuss** – preuss.leonardo@mfn.berlin
-
-Let me know if you’d like a Markdown version or want to split sections across Sphinx pages for the docs!
