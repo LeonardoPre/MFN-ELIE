@@ -25,7 +25,7 @@ def parse_arguments() -> argparse.Namespace:
     Returns:
         argparse.Namespace: Parsed command-line arguments.
     """
-    usage = 'python classifiers.py -m 1 -j ./images -o ./outputs'
+    usage = 'python classifiers.py -m 1 -j <path to jpgs> -o  <path to output directory>'
 
     parser = argparse.ArgumentParser(
         description="Classify JPEG images using a pre-trained TensorFlow model.",
@@ -168,14 +168,14 @@ def main() -> None:
     df = label_processing.tensorflow_classifier.class_prediction(
         model=model,
         class_names=class_names,
-        jpeg_dir=args.jpg_dir,
+        jpg_dir=args.jpg_dir,
         out_dir=args.out_dir
     )
 
     logging.info("Saving classified images...")
     label_processing.tensorflow_classifier.filter_pictures(
-        jpeg_dir=args.jpg_dir,
-        df=df,
+        jpg_dir=args.jpg_dir,
+        dataframe=df,
         out_dir=args.out_dir
     )
 
