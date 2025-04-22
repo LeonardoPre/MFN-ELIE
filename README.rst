@@ -10,7 +10,7 @@ Overview
 
 This package provides a modular framework for the **semi-automated processing of entomological specimen labels**. 
 It uses artificial intelligence to perform **label detection, classification, rotation correction, OCR, and clustering** laying the groundwork for comprehensive information extraction. 
-It is designed to work in conjunction with the [`python-mfnb]<https://github.com/MfN-Berlin/python-mfnb>`_ package for downstream clustering tasks.
+It is designed to work in conjunction with the `python-mfnb <https://github.com/MfN-Berlin/python-mfnb>`_ package for downstream clustering tasks.
 
 Key Features
 ------------
@@ -26,40 +26,42 @@ For full methodological details, see our upcoming paper:
 
 Or browse our `online documentation <https://python-label-processing.readthedocs.io/en/latest/index.html>`_.
 
+
 Installation
 ------------
 
 1. Create a Python 3.10 environment (recommended to ensure dependency compatibility):
 
-```
+.. code-block:: console
 conda create –name ELIE python=3.10
 conda activate ELIE
 
+
 2. Clone the repository:
 
-```
+.. code-block:: console
 git clone https://github.com/MfN-Berlin/label_processing.git
 cd label_processing
 
+
 3. Install the package:
 
-```
+.. code-block:: console
 pip install .
-```
+
 
 4. Install Tesseract (optional, required if using Tesseract OCR):
 
 - **Ubuntu/Debian**:
 
-  ```
+ .. code-block:: console
   sudo apt install tesseract-ocr
-  ```
 
 - **macOS**:
 
-  ```
+  .. code-block:: console
   brew install tesseract
-  ```
+
 
 Input Image Guidelines
 ----------------------
@@ -79,6 +81,7 @@ Recommended image specifications:
 - Consistent label positioning across images
 - Preferably black background (white is acceptable)
 
+
 Google Cloud Vision Setup
 --------------------------
 
@@ -89,6 +92,7 @@ To use the Google Vision API:
 3. Generate and download a **credentials JSON** file.
 4. Pass this file as an input to the `vision.py` script.
 
+
 Installing `zbar` for QR Code Recognition
 -----------------------------------------
 
@@ -96,13 +100,16 @@ To enhance QR code detection using `zbar`, install the following dependencies:
 
 - **macOS**:
 
+.. code-block:: console
 brew install zbar
 
 - **Linux**:
 
+.. code-block:: console
 sudo apt-get install libzbar0
 
 On Windows, zbar is already bundled with the Python binaries.
+
 
 Docker Compose Pipeline Execution
 ---------------------------------
@@ -120,12 +127,12 @@ From the root directory:
 
 - **Linux**:
 
-```
+.. code-block:: console
 docker compose -f .yaml up –build
 
 - **macOS**:
 
-```
+.. code-block:: console
 docker-compose -f .yaml up –build
 
 Shared volumes are handled via the `data/` directory.
