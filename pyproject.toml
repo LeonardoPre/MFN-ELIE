@@ -1,3 +1,21 @@
+[project]
+name = "entomological-label-information-extraction"
+version = "1.0.0"
+description = "Package for specimen label information extraction and processing"
+readme = "README.rst"
+requires-python = ">=3.9"
+license = { text = "GPL-2.0-or-later" }
+authors = [
+    { name = "Margot Belot", email = "margot.belot@mfn.berlin" },
+    { name = "Leonardo Preuss", email = "preuss.leonardo@mfn.berlin" }
+]
+
+[tool.setuptools]
+packages = { find = {} }
+
+[tool.setuptools.packages.find]
+where = ["scripts"]
+
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"

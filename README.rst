@@ -1,142 +1,142 @@
-Collection Mining - Entomological Label Information Extraction
+Collection Mining – Entomological Label Information Extraction
 ==============================================================
 
-*A Python package for the Berlin Natural History Museum*
+*A Python package developed at the Berlin Natural History Museum*
 
-.. contents ::
+.. contents::
 
-Introduction
-------------
-This package integrates a range of AI models and functional modules, designed to facilitate the detection, classification, rotation, OCR, and clustering of entomology specimen labels. 
-It serves as the foundational framework for the initial steps of information extraction, working in conjunction with the python-mfnb clustering package, which handles clustering in subsequent stages.
-
-
-Features
+Overview
 --------
-- **AI Models Integration:** Three specialized TensorFlow classifiers for various label styles.
-- **Text Extraction:** Modules for label classification, image preprocessing, and OCR postprocessing.
-- **Versatility:** Compatible with both Tesseract and Google Vision API.
-- **Efficiency:** Streamlines entomology label digitalisation, saving time and resources.
 
-For more detailed insights into the methodology, please refer to the forthcoming paper: `Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels`_
+This package provides a modular framework for the **semi-automated processing of entomological specimen labels**. 
+It uses artificial intelligence to perform **label detection, classification, rotation correction, OCR, and clustering** laying the groundwork for comprehensive information extraction. 
+It is designed to work in conjunction with the [`python-mfnb`](https://github.com/MfN-Berlin/python-mfnb) package for downstream clustering tasks.
 
-Or see our `documentation`_.
+Key Features
+------------
 
-.. _Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels: https://biss.pensoft.net/article/112466/
-.. _documentation: https://python-label-processing.readthedocs.io/en/latest/index.html
+- **AI-Powered Label Classification**: Three TensorFlow-based classifiers tailored to different label types.
+- **OCR Pipeline**: Supports both Tesseract and the Google Cloud Vision API.
+- **Modular Components**: For classification, preprocessing, text extraction, and postprocessing.
+- **High Efficiency**: Optimized for digitizing large-scale entomological collections.
+
+For full methodological details, see our upcoming paper:
+
+`Margot Belot et al. (in preparation), A Semi-Automated Pipeline for High Throughput Information Extraction of Insect Specimen Labels <https://biss.pensoft.net/article/112466/>`_
+
+Or browse our `online documentation <https://python-label-processing.readthedocs.io/en/latest/index.html>`_.
 
 Installation
 ------------
-1. Create a python environment with python 3.10 (e.g. with conda). On newer python versions some of the dependencies might not work.
-   This can be done with conda like this:
 
-   ``conda create --name ELIE python=3.10``
+1. Create a Python 3.10 environment (recommended to ensure dependency compatibility):
+
+```
+conda create –name ELIE python=3.10
+conda activate ELIE
+```
 
 2. Clone the repository:
 
-   ``https://github.com/MfN-Berlin/label_processing.git``
+```
+git clone https://github.com/MfN-Berlin/label_processing.git
+cd label_processing
+```
 
-3. Navigate to the repository directory:
+3. Install the package:
 
-   ``cd <path to python-label_processing-main>``
-   
-4. Install with pip, which will automatically fetch the requirements.
+```
+pip install .
+```
 
-   ``pip install .``
+4. Install Tesseract (optional, required if using Tesseract OCR):
 
-5. If it is intended to use Tesseract, it needs to be installed. This can be done via a package manager:
-   
-   on ubuntu/debian:
+- **Ubuntu/Debian**:
+  ```
+  sudo apt install tesseract-ocr
+  ```
+- **macOS**:
+  ```
+  brew install tesseract
+  ```
 
-   ``sudo apt install tesseract-ocr``
+Input Image Guidelines
+----------------------
 
-   or on Mac OS:
-   
-   ``brew install tesseract``
+The modules work best on **JPEG** images that adhere to standardized practices, such as those from:
 
+- `AntWeb <https://www.antweb.org/>`_
+- `Bees & Bytes <https://www.zooniverse.org/projects/mfnberlin/bees-and-bytes>`_
+- `Atlas of Living Australia <https://www.ala.org.au/>`_
 
-Input preparation
------------------
-The modules are best to be performed on **JPEG images** of labels from entomology databases such as:
-   
-   - `AntWeb`_
-   - `Bees&Bytes`_
-   - `Atlas of Living Australia`_
+Recommended image specifications:
 
-In terms of data acquisition, the following **standards** are recommended to optimize the outputs:
+- High-resolution JPEG format (300 DPI)
+- Clear separation between labels
+- Horizontal text alignment
+- No insects or other elements in the image
+- Consistent label positioning across images
+- Preferably black background (white is acceptable)
 
-- Standardized, uniform picture quality (macro photography, .jpg format, 300 DPI resolution).
-- Clearly separated labels without overlapping.
-- Horizontal text alignment.
-- Exclusion of specimens in the picture.
-- Consistent label placement and orientation across pictures.
-- Preferably black background, but white is acceptable.
+Google Cloud Vision Setup
+--------------------------
 
-.. _AntWeb: https://www.antweb.org/
-.. _Bees&Bytes: https://www.zooniverse.org/projects/mfnberlin/bees-and-bytes  
-.. _Atlas of Living Australia: https://www.ala.org.au/
+To use the Google Vision API:
 
+1. Create a Google Cloud account.
+2. Follow the setup instructions here: `Google Vision API setup <https://cloud.google.com/vision/docs/setup>`_.
+3. Generate and download a **credentials JSON** file.
+4. Pass this file as an input to the `vision.py` script.
 
-Setting up Google Cloud Vision API and getting credentials
-----------------------------------------------------------
-- In order to use the Google Cloud Vision API you need to create a Google account and set it up for Vision.
-- How to setup your Google Cloud Vision is explained `on the website`_.
-- You need to retrieve your credentials json (everything is explained in the provided link).
-- The credentials json file should then be provided as an input in the `vision.py` script.
+Installing `zbar` for QR Code Recognition
+-----------------------------------------
 
+To enhance QR code detection using `zbar`, install the following dependencies:
 
-Installing Tessearct for MacOS
---------------------------------
-Informations about Tessearct can be found `here`_ or `this website`_.
-To install Tessearct with Homebrew, first install `it`_ and follow the `steps`_.
+- **macOS**:
 
-.. _on the website: https://cloud.google.com/vision/docs/setup
-.. _here: https://pypi.org/project/pytesseract/
-.. _this website: https://tesseract-ocr.github.io/tessdoc/Installation.html
-.. _it: https://brew.sh/
-.. _steps: https://formulae.brew.sh/formula/tesseract
+brew install zbar
 
+- **Linux**:
 
-Installing zbar for MacOS and Linux
------------------------------------
-To use the more powerful QR-Code reading function of zbar additional dependencies
-have to be installed (only for Mac OS and Linux. On Windows they come with the 
-Python DLLs) These can be installed via the command line with the following
-commands:
+sudo apt-get install libzbar0
 
-Mac OS:
+On Windows, zbar is already bundled with the Python binaries.
 
-``brew install zbar``
+Docker Compose Pipeline Execution
+---------------------------------
 
-Linux:
+This repository includes Dockerfiles for each processing module, as well as a Docker Compose setup to orchestrate them.
 
-``sudo apt-get install libzbar0``
+**Available Compose Modes**:
 
+- **Multi-label**: Full pipeline including label detection.
+- **Single-label**: Runs the pipeline without label detection.
 
-Executing the pipeline with Docker Compose
-------------------------------------------
-The root directory contains Dockerfiles for building images of each script. 
-A Docker Compose file in the root directory orchestrates these images, running them sequentially with a shared volume.
+**Usage**:
 
-There are two Docker Compose configurations available:
+From the root directory:
 
-- **Multi-label**: Runs all modules.
-- **Single-label**: Runs all modules except label detection.
+- **Linux**:
 
-**How to Run**
+```
+docker compose -f .yaml up –build
+```
 
-Navigate to the project's root directory and use the following command:
+- **macOS**:
 
-Linux: ``docker compose -f <docker compose yaml file> up --build``
+```
+docker-compose -f .yaml up –build
+```
 
-MacOS: ``docker-compose -f <docker compose yaml file> up --build``
+Shared volumes are handled via the `data/` directory.
 
-Currently, the data directory is used as a shared volume.
+Contact
+-------
 
+For questions or contributions, please contact:
 
-Contacts
---------
+- **Margot Belot** – margot.belot@mfn.berlin  
+- **Leonardo Preuss** – preuss.leonardo@mfn.berlin
 
-Margot Belot margot.belot@mfn.berlin
-
-Leonardo Preuss preuss.leonardo@mfn.berlin
+Let me know if you’d like a Markdown version or want to split sections across Sphinx pages for the docs!
