@@ -46,7 +46,7 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["scripts"]
+where = ["."]
 
 [build-system]
 requires = ["setuptools>=61.0"]
