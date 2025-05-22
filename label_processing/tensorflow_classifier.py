@@ -50,7 +50,7 @@ def class_prediction(model: tf.keras.Sequential, class_names: list, jpg_dir: str
     all_predictions = []
     img_width = 180
     img_height = 180
-    for file in glob.glob(f"{jpg_dir}/*.jpg"):
+    for file in glob.glob(f"{jpg_dir}/*.tif"):
         image = tf.keras.utils.load_img(file, target_size=(img_height, img_width))
         img_array = tf.keras.utils.img_to_array(image)
         img_array = tf.expand_dims(img_array, 0)
@@ -118,13 +118,18 @@ def filter_pictures(jpg_dir: Path, dataframe: pd.DataFrame, out_dir: Path = Path
     Create new folders for each class of the newly named classified pictures.
 
     Args:
-        jpg_dir (str): Path to directory with jpgs.
+        jpg_dir (Path): Path to directory with images.
         dataframe (pd.DataFrame): Pandas DataFrame with class predictions.
-        out_dir (Path): Path to the target directory to save the cropped jpgs.
+        out_dir (Path): Path to the target directory to save the cropped images.
     """
     create_dirs(dataframe, out_dir)  # Create directories for every class
 
-    for filepath in glob.glob(os.path.join(jpg_dir, '*.jpg')):
+    # Collect all jpg, tif, and png files
+    files = []
+    for ext in ('*.jpg', '*.tif', '*.png'):
+        files.extend(glob.glob(os.path.join(jpg_dir, ext)))
+
+    for filepath in files:
         filename = os.path.basename(filepath)
         match = dataframe[dataframe.filename == filename]
         image_raw = cv2.imread(filepath)

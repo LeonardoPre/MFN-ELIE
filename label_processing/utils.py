@@ -25,8 +25,8 @@ def check_dir(directory: str) -> None:
     if not os.path.isdir(directory):
         raise FileNotFoundError(f"The directory '{directory}' does not exist.")
     
-    if not any(file_name.endswith('.jpg') for file_name in os.listdir(directory)):
-        raise FileNotFoundError("The directory given does not contain any jpg files. You might have chosen the wrong directory?")
+    if not any(file_name.endswith('.tif') for file_name in os.listdir(directory)):
+        raise FileNotFoundError("The directory given does not contain any tif files. You might have chosen the wrong directory?")
 
 #---------------------New Filename Preprocessed Images---------------------#
 
