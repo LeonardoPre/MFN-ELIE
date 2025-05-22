@@ -136,6 +136,6 @@ def filter_pictures(jpg_dir: Path, dataframe: pd.DataFrame, out_dir: Path = Path
         label_id = Path(filename).stem
         for _, row in match.iterrows():
             pic_class = row['class']
-            filename = make_file_name(label_id, pic_class)
+            #filename = make_file_name(label_id, pic_class)
             rename_picture(image_raw, out_dir, filename, pic_class)
     print(f"\nThe images have been successfully saved in {out_dir}")
